@@ -36,8 +36,8 @@ The personal site of **Prem Raichura**: a resume laid out as one sheet of paper,
 
 The records, their order, dates, links, skills and resume file come from the [PortOS admin](https://github.com/prem-raichura/Portfolio.admin). Edit them there and the site updates by itself.
 
-- **Projects and papers** are shown only when they are marked **Featured** in the admin.
-- **Short texts** written for this page, and the awards it leaves out, are in `src/content/resume.js`. A record without a short text shows its admin text.
+- **The star in the admin decides what is shown**: projects, papers, experience, awards and certificates without a star stay off the page.
+- **Short texts** written for this page are in `src/content/resume.js`. A record without a short text shows its admin text.
 
 ```
 api/                  Server functions, run by Vercel

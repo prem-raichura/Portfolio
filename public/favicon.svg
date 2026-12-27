@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Prem Raichura</title>
+  <path fill="#222524" d="M0 0h64v40H0z"/>
+  <path fill="#ebe8e1" d="M0 40h64v24H0z"/>
+  <path fill="#ebe8e1" fill-rule="evenodd" d="M16 8h16a14 14 0 0 1 0 28h-8v4h-8zM24 16v12h8a6 6 0 0 0 0-12z"/>
+  <path fill="#222524" d="M16 40h8v16h-8z"/>
+</svg>

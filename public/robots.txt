@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://prem-raichura.vercel.app/sitemap.xml

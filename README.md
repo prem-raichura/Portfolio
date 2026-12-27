@@ -1,6 +1,6 @@
 # Prem Raichura | Backend Developer Portfolio ✨
 
-### [🚀 Live Demo Here!](https://premraichura.me/)
+### [🚀 Live Demo Here!](https://prem-raichura.vercel.app/)
 
 <!-- Badges for quick info -->
 [![Built With React](https://img.shields.io/badge/Built%20With-React-61DAFB?logo=react&logoColor=white)](https://react.dev/)
@@ -35,13 +35,36 @@ A modern, highly interactive, and visually striking personal portfolio for **Pre
 
 ---
 
+## 🗂️ Project Structure
+
+All content (projects, papers, awards, experience, skills, links and resume) comes from the [PortOS admin](https://github.com/prem-raichura/Portfolio.admin). Edit it there and the site updates by itself.
+
+```
+api/                  Server functions, run by Vercel
+  _lib/portos.js      Talks to PortOS and keeps the API key private
+  portfolio.js        GET /api/portfolio: all content
+  track.js            POST /api/track: click analytics
+public/               Files served as they are (logo, sitemap, robots.txt)
+src/
+  sections/           Hero, About, Skills, Projects, Experience, Achievements, Contact
+  components/         Building blocks: layout, canvas (3D), skills, projects, achievements
+  context/, hooks/    Loads the content once and shares it with every section
+  services/           Calls to /api
+  lib/                Turns the PortOS data into what the sections need
+tests/                Tests for the functions in api/ and the data mapping
+```
+
+The browser calls `/api`, `/api` calls PortOS with the key, and the key never reaches the browser.
+
+---
+
 ## 🚀 Getting Started (Local Development)
 
 Follow these steps to get a local copy of this project up and running on your machine.
 
 ### Prerequisites
 
-Ensure you have [Node.js](https://nodejs.org/en/) (which includes `npm`) installed on your system.
+Ensure you have [Node.js 24](https://nodejs.org/en/) (which includes `npm`) installed on your system.
 
 ### Installation
 
@@ -50,29 +73,40 @@ Ensure you have [Node.js](https://nodejs.org/en/) (which includes `npm`) install
     git clone https://github.com/prem-raichura/Portfolio.git
     cd Portfolio
     ```
-2.  **Start the server** (fetches the content from PortOS and keeps the API key private):
+2.  **Install dependencies:**
     ```bash
-    cd server
     npm install
-    cp .env.example .env   # then add your PortOS API key
-    npm run dev
     ```
-3.  **Start the client** in a second terminal, from the project root:
+3.  **Add your PortOS API key** (from the PortOS admin, under API Keys):
     ```bash
-    cd client
-    npm install
+    cp .env.example .env.local   # then open .env.local and paste the key
+    ```
+4.  **Start the site:**
+    ```bash
     npm run dev
     ```
     Your portfolio will now be accessible in your browser at `http://localhost:5173`.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the site and the `api/` functions locally |
+| `npm run build` | Builds the site into `dist/` |
+| `npm run preview` | Serves the built site locally |
+| `npm run lint` | Checks the code for mistakes |
+| `npm test` | Runs the tests |
 
 ---
 
 ## 🌐 Deployment
 
 This project is deployed using Vercel, ensuring seamless updates with every push to the `main` branch.
-The root `vercel.json` builds `client/`, and the functions in `api/` replace the local server. Set `PORTOS_API_KEY` in the Vercel project's environment variables.
+Every other branch gets its own test link.
 
--   **Live Site:** [premraichura.me](https://premraichura.me/)
+Set `PORTOS_API_KEY` under **Project Settings > Environment Variables** in Vercel, for both Preview and Production, then redeploy.
+
+-   **Live Site:** [prem-raichura.vercel.app](https://prem-raichura.vercel.app/)
 
 ---
 

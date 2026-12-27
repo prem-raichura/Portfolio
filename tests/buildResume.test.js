@@ -76,12 +76,49 @@ describe("buildResume", () => {
           { slug: paperSlug, type: "research", featured: true, status, publisher: "IEEE", links: { live: "https://doi.org/1" } },
         ],
       }).sections.research[0];
-    expect(paper("underreview")).toMatchObject({ meta: "Under review", link: null });
-    expect(paper("accepted")).toMatchObject({ meta: "Accepted at AISIGHSD 2026", link: null });
+    expect(paper("underreview").meta).toBe("Under review");
+    expect(paper("accepted").meta).toBe("Accepted at AISIGHSD 2026");
     expect(paper("published")).toMatchObject({
       meta: "IEEE, AISIGHSD 2026",
-      link: { href: "https://doi.org/1", label: "Read the paper" },
+      links: [{ label: "Read the paper", href: "https://doi.org/1", event: "live-demo-click" }],
     });
+  });
+
+  it("lists the links of projects and jobs, without repeating a demo or showing empty ones", () => {
+    const project = (links) =>
+      build({ projects: [{ slug: "p", title: "P", type: "webapp", featured: true, links }] }).sections.projects[0].links;
+    const pairs = (links) => links.map(({ label, href, event }) => [label, href, event]);
+    const github = "https://github.com/me/p";
+
+    expect(pairs(project({ github, live: "https://p.example", demo: "https://p.example" }))).toEqual([
+      ["Live site", "https://p.example", "live-demo-click"],
+      ["GitHub", github, "github-click"],
+    ]);
+    expect(pairs(project({ live: "https://p.example", demo: "https://demo.example" })).map(([label]) => label)).toEqual([
+      "Live site",
+      "Demo",
+    ]);
+    expect(pairs(project({ demo: "https://demo.example" })).map(([label]) => label)).toEqual(["Live site"]);
+    expect(project({ github })[0].record).toEqual({ slug: "p", title: "P" });
+    expect(project(null)).toEqual([]);
+
+    const [job] = build({ experience: [{ role: "R", links: { github, website: " ", portfolio: "https://x.example" } }] }).sections
+      .experience;
+    expect(job.links).toEqual([
+      { label: "GitHub", href: github },
+      { label: "Portfolio", href: "https://x.example" },
+    ]);
+  });
+
+  it("opens the LinkedIn post of an award, or else its page", () => {
+    const { awards } = build({
+      certificates: [
+        { slug: "a", type: "achievement", title: "A", url: "https://event.example", linkedin: "https://linkedin.example" },
+        { slug: "b", type: "achievement", title: "B", url: "https://event.example" },
+        { slug: "c", type: "achievement", title: "C" },
+      ],
+    }).sections;
+    expect(awards.map(({ href }) => href)).toEqual(["https://linkedin.example", "https://event.example", ""]);
   });
 
   it("keeps certificates apart from awards, newest first, and leaves hidden records out", () => {

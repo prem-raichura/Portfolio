@@ -246,14 +246,20 @@
   padding-top: 14px;
 }
 
-.details p + p {
-  padding: 4px 0 6px;
+/* Links stay above the clickable area of the row */
+.links {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  column-gap: 22px;
 }
 
-.details a {
+.links a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 36px;
 }
 
 .skills {
@@ -289,5 +295,9 @@
   .when {
     grid-row: auto;
     grid-column: 1;
+  }
+
+  .links a {
+    min-height: 44px;
   }
 }

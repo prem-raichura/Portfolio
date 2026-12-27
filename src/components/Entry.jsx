@@ -2,7 +2,7 @@ import OutLink from "./OutLink.jsx";
 
 // One line of the resume. With details, the title is a button that opens them in place.
 export default function Entry({ entry, isOpen, onToggle }) {
-  const { id, title, meta, when, details, href, link, track } = entry;
+  const { id, title, meta, when, details, href, links = [] } = entry;
   const detailsId = `details-${id}`;
 
   return (
@@ -24,15 +24,23 @@ export default function Entry({ entry, isOpen, onToggle }) {
         <div className="details" id={detailsId}>
           <div>
             <p>{details}</p>
-            {link && (
-              <p>
-                <OutLink href={link.href} event="live-demo-click" record={track}>
-                  {link.label}
-                </OutLink>
-              </p>
-            )}
           </div>
         </div>
+      )}
+      {links.length > 0 && (
+        <p className="links">
+          {links.map((link) => (
+            <OutLink
+              key={link.label}
+              href={link.href}
+              event={link.event}
+              record={link.record}
+              label={`${link.label}: ${title}`}
+            >
+              {link.label}
+            </OutLink>
+          ))}
+        </p>
       )}
     </li>
   );

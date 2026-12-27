@@ -134,6 +134,8 @@ export const HIDDEN = new Set([
 export const CLOSING = {
   title: "Want to explore more of my work?",
   text: "Open to machine learning and full-stack roles, and to research collaboration.",
-  // Address of the detailed portfolio. While it is empty, the button opens GitHub instead.
+  button: "Explore My Full Portfolio",
+  comingSoon: "Coming soon",
+  // Address of the detailed portfolio. While it is empty, a click shows the text above.
   fullPortfolioUrl: "",
 };

@@ -72,7 +72,6 @@ function buildProfile(profile) {
     bio: paragraphs(firstText(profile?.bio, FIRST_TEXT.bio)),
     resumeUrl: text(profile?.resume),
     email: text(links.email).replace(/^mailto:/i, ""),
-    githubUrl: text(links.github),
     profiles: [...known, ...others]
       .filter((name) => text(links[name]))
       .map((name) => ({ name, label: PROFILE_LABELS[name] ?? capitalise(name), href: text(links[name]) })),

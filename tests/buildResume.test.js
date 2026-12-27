@@ -10,7 +10,7 @@ describe("buildResume", () => {
     "returns empty values when PortOS sends %j",
     (payload) => {
       const { sections, ...profile } = buildResume(payload);
-      expect(profile).toEqual({ headline: "", bio: [], resumeUrl: "", email: "", githubUrl: "", profiles: [] });
+      expect(profile).toEqual({ headline: "", bio: [], resumeUrl: "", email: "", profiles: [] });
       for (const id of ["experience", "research", "projects", "awards", "certificates", "skills"]) {
         expect(sections[id]).toEqual([]);
       }
@@ -28,7 +28,7 @@ describe("buildResume", () => {
   });
 
   it("lists the profiles in a fixed order, then any other link, and skips empty ones", () => {
-    const { profiles, email, githubUrl } = build({
+    const { profiles, email } = build({
       profile: {
         links: { blog: "https://b.example", email: "mailto:me@example.com", orcid: " ", github: "https://github.com/me" },
       },
@@ -38,7 +38,6 @@ describe("buildResume", () => {
       ["Blog", "https://b.example"],
     ]);
     expect(email).toBe("me@example.com");
-    expect(githubUrl).toBe("https://github.com/me");
   });
 
   it("writes the dates of a job in words", () => {

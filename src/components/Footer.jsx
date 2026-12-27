@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { CLOSING, NAME, ROLE } from "../content/resume.js";
 import { useArrived } from "../hooks/useArrived.js";
 import { prefersReducedMotion } from "../lib/motion.js";
-import OutLink from "./OutLink.jsx";
+import ExploreButton from "./ExploreButton.jsx";
 import ProfileLinks from "./ProfileLinks.jsx";
 
 function backToTop(event) {
@@ -13,7 +13,7 @@ function backToTop(event) {
 export default function Footer({ resume }) {
   const edgeRef = useRef(null);
   const arrived = useArrived(edgeRef); // the card drops out when the sheet's lower edge shows
-  const { email, githubUrl, profiles } = resume;
+  const { email, profiles } = resume;
 
   return (
     <>
@@ -29,17 +29,7 @@ export default function Footer({ resume }) {
           <div className="closing">
             <h2>{CLOSING.title}</h2>
             <p>{CLOSING.text}</p>
-            {CLOSING.fullPortfolioUrl ? (
-              <a className="button" href={CLOSING.fullPortfolioUrl}>
-                Explore My Full Portfolio →
-              </a>
-            ) : (
-              githubUrl && (
-                <OutLink className="button" href={githubUrl} event="github-click">
-                  See my work on GitHub →
-                </OutLink>
-              )
-            )}
+            <ExploreButton />
           </div>
         </div>
         <div className="footer-end">

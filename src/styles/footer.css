@@ -61,6 +61,36 @@
   color: var(--ink-quiet);
 }
 
+.explore {
+  position: relative;
+  width: fit-content;
+}
+
+/* A paper tag that hangs from the button on a short thread */
+.tag {
+  position: absolute;
+  top: calc(100% + 11px);
+  right: 14px;
+  padding: 6px 14px 4px;
+  background: var(--card);
+  color: var(--sheet-ink);
+  font-size: 16px;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  transform-origin: 50% -11px;
+}
+
+.tag::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 1px;
+  height: 12px;
+  background: var(--ink-quiet);
+  content: "";
+}
+
 .footer-end {
   display: flex;
   flex-wrap: wrap;

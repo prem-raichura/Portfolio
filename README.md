@@ -44,7 +44,7 @@ api/                  Server functions, run by Vercel
   _lib/portos.js      Talks to PortOS and keeps the API key private
   portfolio.js        GET /api/portfolio: all content
   track.js            POST /api/track: click analytics
-public/               Files served as they are (logo, link preview, sitemap, robots.txt)
+public/               Files served as they are (icons, link preview, sitemap, robots.txt)
 src/
   content/            Texts written for this page
   lib/                Turns the PortOS data into the sections of the page

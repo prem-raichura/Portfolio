@@ -1,7 +1,7 @@
 // AchievementModal.jsx
 import React, { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, Linkedin } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, ExternalLink, Linkedin } from "lucide-react";
 
 /**
  * Fully optimized modal:
@@ -46,6 +46,10 @@ const AchievementModal = React.memo(({ item, onClose, allAchievements = [] }) =>
 
   const currentItem = allAchievements[currentIndex] || item;
   const images = Array.isArray(currentItem.images) ? currentItem.images : [];
+  // Without photos the box is short, so on small screens the arrows sit below it.
+  const navPosition = images.length
+    ? "top-1/2 -translate-y-1/2"
+    : "bottom-6 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2";
 
   useEffect(() => {
     setCurrentSlide(0);
@@ -142,7 +146,8 @@ const AchievementModal = React.memo(({ item, onClose, allAchievements = [] }) =>
               </h2>
             </div>
 
-            {/* Image slider */}
+            {/* Image slider (skipped when there are no photos) */}
+            {images.length > 0 && (
             <div className="relative w-full h-72 md:h-[22rem] rounded-xl mb-4 overflow-hidden border border-white/10 bg-transparent flex items-center justify-center shadow-inner">
               <AnimatePresence mode="wait">
                 {images && images.length > 0 && (
@@ -169,11 +174,25 @@ const AchievementModal = React.memo(({ item, onClose, allAchievements = [] }) =>
                 )}
               </AnimatePresence>
             </div>
+            )}
 
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex-1 rounded-xl p-4 bg-gradient-to-r from-primary/30 via-secondary/40 to-primary/30 border border-white/10 shadow-inner overflow-hidden">
                 <p className="text-accent font-mono leading-relaxed text-base">{currentItem.description}</p>
               </div>
+
+              {currentItem.credentialUrl && (
+                <a
+                  href={currentItem.credentialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg text-highlight border border-highlight/30 hover:bg-highlight/10 transition-all duration-300 shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <ExternalLink size={18} strokeWidth={2} />
+                  {currentItem.credentialLabel}
+                </a>
+              )}
 
               {currentItem.linkedin && currentItem.linkedin.trim() !== "" && (
                 <a
@@ -198,7 +217,7 @@ const AchievementModal = React.memo(({ item, onClose, allAchievements = [] }) =>
             {currentIndex > 0 && (
               <button
                 onClick={handlePrev}
-                className="absolute left-4 top-1/2 -translate-y-1/2 bg-primary/40 hover:bg-primary/60 backdrop-blur-md text-highlight p-3 rounded-full border border-white/20 shadow-lg transition z-[60]"
+                className={`absolute left-4 ${navPosition} bg-primary/40 hover:bg-primary/60 backdrop-blur-md text-highlight p-3 rounded-full border border-white/20 shadow-lg transition z-[60]`}
                 aria-label="Previous achievement"
               >
                 <ChevronLeft size={28} />
@@ -208,7 +227,7 @@ const AchievementModal = React.memo(({ item, onClose, allAchievements = [] }) =>
             {currentIndex < allAchievements.length - 1 && (
               <button
                 onClick={handleNext}
-                className="absolute right-4 top-1/2 -translate-y-1/2 bg-primary/40 hover:bg-primary/60 backdrop-blur-md text-highlight p-3 rounded-full border border-white/20 shadow-lg transition z-[60]"
+                className={`absolute right-4 ${navPosition} bg-primary/40 hover:bg-primary/60 backdrop-blur-md text-highlight p-3 rounded-full border border-white/20 shadow-lg transition z-[60]`}
                 aria-label="Next achievement"
               >
                 <ChevronRight size={28} />

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import { usePortfolio } from '../context/PortfolioContext.jsx';
 
 const navLinks = [
   { title: "About", href: "#about" },
@@ -11,6 +12,7 @@ const navLinks = [
 ];
 
 const Navbar = () => {
+  const { profile } = usePortfolio();
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
 
@@ -82,7 +84,7 @@ const Navbar = () => {
           {/* LOGO + SVG */}
           <a href="#home" className="relative inline-block">
             <span className="text-4xl font-bold text-text font-handwritten">
-              Prem Raichura
+              {profile.name}
             </span>
             <svg
               className="absolute left-0 w-full h-4 -bottom-2"

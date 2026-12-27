@@ -1,49 +1,6 @@
 import React, { useRef, useCallback } from "react";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
-import { Code, Server, Database, Cloud, BrainCircuit } from "lucide-react";
-
-// icons defined once, not re-created on every render
-const iconMap = {
-  code: <Code size={32} className="text-highlight" />,
-  server: <Server size={32} className="text-highlight" />,
-  brain: <BrainCircuit size={32} className="text-highlight" />,
-  database: <Database size={32} className="text-highlight" />,
-  cloud: <Cloud size={32} className="text-highlight" />,
-};
-
-// Skills list (clean + stable)
-const skillsData = [
-  {
-    icon: iconMap.code,
-    title: "Languages",
-    skills: ["Python", "JavaScript", "SQL", "HTML/CSS"],
-  },
-  {
-    icon: iconMap.server,
-    title: "Backend",
-    skills: ["Php", "Laravel", "Django", "Flask", "RESTful APIs", "Android"],
-  },
-  {
-    icon: iconMap.brain,
-    title: "AI & Machine Learning",
-    skills: ["TensorFlow", "PyTorch", "Pandas", "NumPy", "OpenCv"],
-  },
-  {
-    icon: iconMap.database,
-    title: "Databases",
-    skills: ["MySQL", "Firebase", "Supabase"],
-  },
-  {
-    icon: iconMap.cloud,
-    title: "Version Control",
-    skills: ["Docker", "Git", "GitHub"],
-  },
-  {
-    icon: iconMap.code,
-    title: "Frontend",
-    skills: ["React.js", "Tailwind CSS"],
-  },
-];
+import { usePortfolio } from "../context/PortfolioContext.jsx";
 
 /* =================================================
    Reusable SkillCard — optimized + memoized
@@ -127,6 +84,7 @@ const SkillCard = React.memo(({ category, index }) => {
 =================================================== */
 
 const Skills = () => {
+  const { skills } = usePortfolio();
   return (
     <section id="skills" className="py-20 md:py-32">
       <motion.div
@@ -147,7 +105,7 @@ const Skills = () => {
         </motion.h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {skillsData.map((category, i) => (
+          {skills.map((category, i) => (
             <SkillCard key={i} category={category} index={i} />
           ))}
         </div>

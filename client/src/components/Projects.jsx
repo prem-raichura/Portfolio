@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "react-intersection-observer";
+import { usePortfolio } from "../context/PortfolioContext.jsx";
+import { track } from "../api/portos.js";
 
 import {
   Github,
@@ -28,99 +30,6 @@ const ICONS = {
   api: <Server size={20} className="text-purple-500" />,
 };
 
-// ---------------- TIMELINE DATA (static) ----------------
-const timelineData = [
-  {
-    type: "research",
-    title: "TrafficEye: Intelligent Traffic Optimization Using Deep Learning Approach",
-    description: `Published in IEEE 2025 International Conference on Artificial Intelligence and Machine Vision (AIMV).\nAuthors: Prem Raichura, Charmi Padh, Rohan Thakar, Zalak Vachhani, Himani Trivedi.`,
-    tags: ["YOLO", "Deep Learning", "Vehicle Detection"],
-    githubLink: null,
-    liveLink: "https://doi.org/10.1109/AIMV66517.2025.11203522",
-  },
-  {
-    type: "setup",
-    title: "ERPNext Setup & Configuration",
-    description:
-      "A complete step-by-step setup and configuration guide for ERPNext using Frappe, covering installation, environment setup, Docker usage, site creation, and common troubleshooting for local development.",
-    tags: ["ERPNext", "Frappe", "Docker", "Linux", "MariaDB", "Python"],
-    githubLink: "https://github.com/prem-raichura/ERPNext-Setup",
-    liveLink: null,
-  },
-  {
-    type: "website",
-    title: "WealthEquity Website",
-    description:
-      "Official website for WealthEquity, a financial education and equity research platform, featuring responsive design, smooth animations, and modern glassmorphism UI built with React, Vite, and Tailwind CSS.",
-    tags: ["React", "Vite", "Tailwind CSS", "Framer Motion", "Vercel"],
-    githubLink: null,
-    liveLink: "https://wealthequity-website.vercel.app/",
-  },
-  {
-    type: "models",
-    title: "TrafficEye models",
-    description:
-      "Custom-trained YOLOv5, YOLOv7, YOLOv4, and YOLOv8 models on the IITMHETRA dataset for real-time vehicle detection and traffic density analysis.",
-    tags: ["YOLO", "AI/ML", "Deep Learning", "OpenCV"],
-    githubLink: "https://github.com/prem-raichura/TrafficEye",
-    liveLink: null,
-  },
-  {
-    type: "webapp",
-    title: "Traffic density & detection web app",
-    description:
-      "An AI-powered web application that uses the YOLOv5su model trained on the IITMhetra dataset to detect and analyze vehicles in uploaded images or videos — built for accurate, real-time-capable traffic monitoring.",
-    tags: ["FastAPI", "React", "Vite", "YOLOv5", "Traffic Analysis", "Vehicle Detection", "AI/ML"],
-    githubLink: "https://github.com/prem-raichura/Vehicle-Density-and-Detection-App",
-    liveLink: "https://vehicle-density-and-detection-app.vercel.app/",
-  },
-  {
-    type: "models",
-    title: "Prompt-Injection-Prevention",
-    description:
-      "A hybrid AI tool that detects unsafe prompts using rules and a machine learning model to prevent misuse of LLMs.",
-    tags: ["AI Safety", "Machine Learning", "Prompt Filtering"],
-    githubLink: "https://github.com/prem-raichura/Prompt-Injection-Prevention",
-    liveLink: null,
-  },
-  {
-    type: "api",
-    title: "Chiwala APIs",
-    description:
-      "A backend API system developed in core PHP for the Chiwala application, handling authentication, product management, order processing, and database interactions with a focus on simplicity and performance.",
-    tags: ["PHP", "MySQL", "Backend", "Core PHP"],
-    githubLink: "https://github.com/prem-raichura/Chiwala-Apis",
-    liveLink: null,
-  },
-  {
-    type: "website",
-    title: "Bolton Real Estate Website",
-    description:
-      "A fully responsive real estate website showcasing property listings, detailed property pages, and contact functionality, built for a seamless user experience with modern web design principles.",
-    tags: ["HTML", "CSS", "JavaScript", "Bootstrap", "Php"],
-    githubLink: null,
-    liveLink: "https://boltonrealestate.co.uk/",
-  },
-  {
-    type: "app",
-    title: "The Minecraft Store",
-    description:
-      "A college project application built for Minecraft gamers, featuring custom shader packs and texture packs with configuration options. The platform allows users to explore, preview, and download gaming resources with a clean and user-friendly interface.",
-    tags: ["Android", "Java", "Gaming", "Shaders", "Textures"],
-    githubLink: "https://github.com/prem-raichura/The-Minecraft-Store",
-    liveLink: null,
-  },
-  {
-    type: "app",
-    title: "Edumate - Student Learning App (UI Design)",
-    description:
-      "An Android-based learning and productivity application designed to support students with features such as study material access, task management, notifications, and a structured academic workflow, built to improve everyday learning efficiency.",
-    tags: ["Android", "Java", "HTML/CSS", "Firebase", "Education"],
-    githubLink: "https://github.com/prem-raichura/Edumate",
-    liveLink: null,
-  },
-];
-
 // ---------------- PROJECT CARD (MEMOIZED) ----------------
 const ProjectCard = React.memo(({ item }) => {
   return (
@@ -131,17 +40,17 @@ const ProjectCard = React.memo(({ item }) => {
     >
       <div className="flex justify-between items-start mb-3">
         <h3 className="text-xl font-bold text-text flex items-center gap-2">
-          {ICONS[item.type]} {item.title}
+          {ICONS[item.type] || ICONS.project} {item.title}
         </h3>
 
         <div className="flex gap-3">
           {item.githubLink && (
-            <a href={item.githubLink} target="_blank" rel="noopener noreferrer" aria-label="View GitHub">
+            <a href={item.githubLink} target="_blank" rel="noopener noreferrer" aria-label="View GitHub" onClick={() => track("github-click", { title: item.title })}>
               <Github size={20} className="text-accent hover:text-highlight" />
             </a>
           )}
           {item.liveLink && (
-            <a href={item.liveLink} target="_blank" rel="noopener noreferrer" aria-label="Open live project">
+            <a href={item.liveLink} target="_blank" rel="noopener noreferrer" aria-label="Open live project" onClick={() => track("live-demo-click", { title: item.title })}>
               <ExternalLink size={20} className="text-accent hover:text-highlight" />
             </a>
           )}
@@ -182,17 +91,17 @@ const TimelineItem = React.memo(({ item, index }) => {
         >
           <div className="flex justify-between items-start mb-4">
             <h3 className="text-2xl font-bold text-text flex items-center gap-2">
-              {ICONS[item.type]} {item.title}
+              {ICONS[item.type] || ICONS.project} {item.title}
             </h3>
 
             <div className="flex items-center gap-4 text-accent flex-shrink-0 ml-4">
               {item.githubLink && (
-                <a href={item.githubLink} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                <a href={item.githubLink} target="_blank" rel="noopener noreferrer" aria-label="GitHub" onClick={() => track("github-click", { title: item.title })}>
                   <Github size={20} className="hover:text-highlight transition-colors" />
                 </a>
               )}
               {item.liveLink && (
-                <a href={item.liveLink} target="_blank" rel="noopener noreferrer" aria-label="Live Project">
+                <a href={item.liveLink} target="_blank" rel="noopener noreferrer" aria-label="Live Project" onClick={() => track("live-demo-click", { title: item.title })}>
                   <ExternalLink size={20} className="hover:text-highlight transition-colors" />
                 </a>
               )}
@@ -216,16 +125,24 @@ const TimelineItem = React.memo(({ item, index }) => {
 
 // ---------------- MAIN COMPONENT ----------------
 const Projects = () => {
+  const { projects } = usePortfolio();
   const [showModal, setShowModal] = useState(false);
   const [filter, setFilter] = useState("all");
 
   const filteredProjects = useMemo(() => {
     return filter === "all"
-      ? timelineData
-      : timelineData.filter((p) => p.type === filter);
-  }, [filter]);
+      ? projects
+      : projects.filter((p) => p.type === filter);
+  }, [filter, projects]);
 
-  const topFour = timelineData.slice(0, 4);
+  // filter buttons reflect whatever project types actually exist
+  const categories = useMemo(
+    () => ["all", ...Array.from(new Set(projects.map((p) => p.type)))],
+    [projects]
+  );
+
+  // Timeline shows ONLY featured projects (toggle "featured" in the PortOS admin).
+  const featuredProjects = projects.filter((p) => p.featured);
 
   return (
     <section id="projects" className="py-20 md:py-32">
@@ -263,7 +180,7 @@ const Projects = () => {
 
           {/* Timeline Items */}
           <div className="relative">
-            {topFour.map((item, i) => (
+            {featuredProjects.map((item, i) => (
               <TimelineItem key={i} item={item} index={i} />
             ))}
           </div>
@@ -357,7 +274,7 @@ const Projects = () => {
 
               {/* Filter Buttons */}
               <div className="relative flex flex-wrap justify-center gap-3 mb-10 mt-4 p-3 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 shadow-inner">
-                {["all", "research", "webapp", "website", "models", "api", "app", "setup"].map((cat) => (
+                {categories.map((cat) => (
                   <motion.button
                     key={cat}
                     onClick={() => setFilter(cat)}

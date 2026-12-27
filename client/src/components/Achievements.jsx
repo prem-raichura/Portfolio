@@ -3,7 +3,7 @@ import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AchievementCard from "./AchievementCard";
 import AchievementModal from "./AchievementModal";
-import { ShieldCheck, Brain } from "lucide-react";
+import { usePortfolio } from "../context/PortfolioContext.jsx";
 
 /**
  * Main Achievements container
@@ -12,33 +12,8 @@ import { ShieldCheck, Brain } from "lucide-react";
  * - accessibility + headings preserved
  */
 
-const achievementsData = [
-  {
-    icon: <ShieldCheck size={24} />,
-    title: "Secure Park Project Grant",
-    description: "M. M. Patel Students Research Project Cell, KSV",
-    images: [
-      "/images/ach1_img1.webp",
-      "/images/ach1_img2.webp",
-      "/images/ach1_img3.webp",
-      "/images/ach1_img4.webp",
-      "/images/ach1_img5.webp",
-      "/images/ach1_img6.webp",
-    ],
-    linkedin:
-      "https://www.linkedin.com/posts/dhairya-darji-072428284_securepark-edgeai-iot-ugcPost-7395134624517140480-XXQC?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEWrPP0BvxFARbxi45Dn_ZZJyLeGNqN4OI4",
-  },
-  {
-    icon: <Brain size={24} />,
-    title: "Research Paper Grant - TrafficEye",
-    description: "M. M. Patel Students Research Project Cell, KSV",
-    images: ["/images/ach2_img1.webp", "/images/ach2_img2.webp", "/images/ach2_img3.webp"],
-    linkedin:
-      "https://www.linkedin.com/posts/mmpsrpc_ksv-researchexcellence-studentachievement-activity-7363819147824103424-BWH3?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAAEWrPP0BvxFARbxi45Dn_ZZJyLeGNqN4OI4",
-  },
-];
-
 const Achievements = () => {
+  const { achievements } = usePortfolio();
   const [showModal, setShowModal] = useState(false);
   const [selectedAchievement, setSelectedAchievement] = useState(null);
 
@@ -53,8 +28,8 @@ const Achievements = () => {
     setTimeout(() => setSelectedAchievement(null), 300);
   };
 
-  // keep stable reference for modal list
-  const allAchievements = useMemo(() => achievementsData, []);
+  // achievements come from the API certificates
+  const allAchievements = achievements;
 
   return (
     <>

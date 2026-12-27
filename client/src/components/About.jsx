@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
+import { usePortfolio } from '../context/PortfolioContext.jsx';
 
 const codeComments = [
   ["🧑‍💻 Open VS Code", "😎 Open 20 tabs in browser", "😳 Stare at code", "❓ Question life choices", "😅 Add a semicolon;", "✅ Feel GREAT"],
@@ -11,6 +12,7 @@ const codeComments = [
 ];
 
 const About = () => {
+  const { profile } = usePortfolio();
   const cardRef = useRef(null);
 
   // motion-controlled tilt
@@ -73,7 +75,7 @@ const About = () => {
           }}
         >
           <h2 className="text-4xl font-bold mb-6 flex items-center font-handwritten">
-            Hey there! I'm Prem
+            Hey there! I'm {profile.name.split(" ")[0]}
             <motion.span
               className="ml-3 text-3xl"
               animate={{ rotate: [0, 20, 0] }}
@@ -85,14 +87,10 @@ const About = () => {
           </h2>
 
           <div className="text-accent text-lg space-y-4 leading-relaxed font-mono">
-            <p>
-              I'm a developer who enjoys building things with code — especially when it involves
-              <span className="text-text"> algorithms, creativity,</span> and
-              <span className="text-text"> real-world problem solving.</span>
-            </p>
-            <p>
-              I thrive on turning complex challenges into smooth, clean user interfaces and robust backend systems.
-            </p>
+            {profile.bio
+              .split("\n")
+              .filter((line) => line.trim() !== "")
+              .map((para, i) => <p key={i}>{para}</p>)}
           </div>
         </motion.div>
 

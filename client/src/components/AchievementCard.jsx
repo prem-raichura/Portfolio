@@ -1,7 +1,7 @@
 // AchievementCard.jsx
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Linkedin } from "lucide-react";
+import { ExternalLink, Linkedin } from "lucide-react";
 
 /**
  * Full-optimized AchievementCard
@@ -58,11 +58,12 @@ const AchievementCard = React.memo(({ item, index, onClick }) => {
     [onClick, item]
   );
 
-  const currentImage = images.length ? images[currentSlide] : null;
+  const hasImages = images.length > 0;
+  const currentImage = hasImages ? images[currentSlide] : null;
 
   return (
     <motion.div
-      className="bg-transparent backdrop-blur-xl rounded-xl overflow-hidden border border-white/10 ring-1 ring-inset ring-white/10 h-full flex flex-col cursor-pointer hover:shadow-xl hover:shadow-black/40 transition-all"
+      className={`bg-transparent backdrop-blur-xl rounded-xl overflow-hidden border border-white/10 ring-1 ring-inset ring-white/10 ${hasImages ? "h-full" : ""} flex flex-col cursor-pointer hover:shadow-xl hover:shadow-black/40 transition-all`}
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.5 }}
@@ -73,9 +74,13 @@ const AchievementCard = React.memo(({ item, index, onClick }) => {
       aria-label={`Open achievement ${item.title}`}
       tabIndex={0}
       onKeyDown={(e) => {
+        // Ignore keys pressed on the links inside the card
+        if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") handleClick();
       }}
     >
+      {/* No photos: skip the photo area, and let the card shrink to its text */}
+      {hasImages && (
       <div className="relative w-full h-72 md:h-80 lg:h-80 bg-transparent flex items-center justify-center">
         <AnimatePresence mode="wait">
           {currentImage && (
@@ -104,27 +109,45 @@ const AchievementCard = React.memo(({ item, index, onClick }) => {
           )}
         </AnimatePresence>
       </div>
+      )}
 
       <div className="p-6 flex flex-col flex-grow bg-secondary/60">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
             {/* item.icon should be a stable element from data (see Achievements.jsx) */}
-            {item.icon ? React.cloneElement(item.icon, { size: 24 }) : null}
+            {item.icon ? React.cloneElement(item.icon, { size: 24, className: "shrink-0" }) : null}
             <h3 className="text-2xl font-bold text-text mb-1">{item.title}</h3>
           </div>
 
-          {item.linkedin && item.linkedin.trim() !== "" && (
-            <a
-              href={item.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-creamm hover:text-highlight transition-colors"
-              aria-label={`Open LinkedIn for ${item.title}`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Linkedin size={20} />
-            </a>
-          )}
+          {/* Keep clicks on the links from also opening the modal */}
+          <div
+            className="flex items-center gap-3 shrink-0 ml-3 empty:hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {item.credentialUrl && (
+              <a
+                href={item.credentialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-creamm hover:text-highlight transition-colors"
+                aria-label={`${item.credentialLabel}: ${item.title}`}
+                title={item.credentialLabel}
+              >
+                <ExternalLink size={20} />
+              </a>
+            )}
+            {item.linkedin && item.linkedin.trim() !== "" && (
+              <a
+                href={item.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-creamm hover:text-highlight transition-colors"
+                aria-label={`Open LinkedIn for ${item.title}`}
+              >
+                <Linkedin size={20} />
+              </a>
+            )}
+          </div>
         </div>
 
         <p className="text-base text-accent flex-grow leading-relaxed font-mono">

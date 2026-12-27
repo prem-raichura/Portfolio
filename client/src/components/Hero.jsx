@@ -4,6 +4,8 @@ import { Icosahedron, OrbitControls } from "@react-three/drei";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Github } from "lucide-react";
 import * as THREE from "three";
+import { usePortfolio } from "../context/PortfolioContext.jsx";
+import { track } from "../api/portos.js";
 
 /* -------------------------------------------------------
    MultiColor 3D Shape (Optimized but same animation)
@@ -86,6 +88,7 @@ const MultiColorShape = React.memo(() => {
 ------------------------------------------------------- */
 
 const Hero = () => {
+  const { profile } = usePortfolio();
   return (
     <section
       id="home"
@@ -105,7 +108,7 @@ const Hero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
           >
-            Prem Raichura
+            {profile.name}
           </motion.h1>
 
           <motion.p
@@ -114,7 +117,7 @@ const Hero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.7 }}
           >
-            A Backend Developer Architecting Robust Systems.
+            {profile.headline}
           </motion.p>
 
           {/* BUTTONS */}
@@ -125,31 +128,37 @@ const Hero = () => {
             transition={{ duration: 0.8, delay: 0.9 }}
           >
             {/* Resume Button */}
-            <a
-              href="/files/resume.pdf"
-              download
-              aria-label="Download resume"
-              className="flex items-center justify-center w-full sm:w-auto gap-2 px-6 py-3 bg-white 
-                         text-black font-medium rounded-lg shadow-lg hover:bg-gray-100 
-                         transition-all duration-300"
-            >
-              <ArrowUpRight size={18} />
-              Resume
-            </a>
+            {profile.resumeUrl && (
+              <a
+                href={profile.resumeUrl}
+                download
+                onClick={() => track("resume-download")}
+                aria-label="Download resume"
+                className="flex items-center justify-center w-full sm:w-auto gap-2 px-6 py-3 bg-white
+                           text-black font-medium rounded-lg shadow-lg hover:bg-gray-100
+                           transition-all duration-300"
+              >
+                <ArrowUpRight size={18} />
+                Resume
+              </a>
+            )}
 
             {/* GitHub Button */}
-            <a
-              href="https://github.com/prem-raichura"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Open GitHub profile"
-              className="flex items-center justify-center w-full sm:w-auto gap-2 px-6 py-3 border 
-                         border-white text-white font-medium rounded-lg hover:bg-white hover:text-black 
-                         transition-all duration-300"
-            >
-              <Github size={18} />
-              GitHub
-            </a>
+            {profile.links.github && (
+              <a
+                href={profile.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track("github-click")}
+                aria-label="Open GitHub profile"
+                className="flex items-center justify-center w-full sm:w-auto gap-2 px-6 py-3 border
+                           border-white text-white font-medium rounded-lg hover:bg-white hover:text-black
+                           transition-all duration-300"
+              >
+                <Github size={18} />
+                GitHub
+              </a>
+            )}
           </motion.div>
         </div>
 

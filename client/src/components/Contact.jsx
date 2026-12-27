@@ -1,48 +1,10 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { motion } from "framer-motion";
-import { Mail, Linkedin, Github, BookOpen, GraduationCap } from "lucide-react";
-
-// ❇️ Memoized data so icons & objects are not recreated every render
-const contactLinks = [
-  {
-    title: "Email",
-    value: "premraichura7@gmail.com",
-    href: "mailto:premraichura7@gmail.com",
-    icon: Mail,
-    color: "text-highlight",
-  },
-  {
-    title: "LinkedIn",
-    value: "prem-raichura",
-    href: "https://www.linkedin.com/in/prem-raichura",
-    icon: Linkedin,
-    color: "text-blue-400",
-  },
-  {
-    title: "GitHub",
-    value: "prem-raichura",
-    href: "https://github.com/prem-raichura",
-    icon: Github,
-    color: "text-text",
-  },
-  {
-    title: "ORCID",
-    value: "0009-0000-4289-1276",
-    href: "https://orcid.org/0009-0000-4289-1276",
-    icon: BookOpen,
-    color: "text-green-500",
-  },
-  {
-    title: "Google Scholar",
-    value: "Prem Raichura",
-    href: "https://scholar.google.com/citations?user=-nfY-p8AAAAJ&hl=en&oi=ao",
-    icon: GraduationCap,
-    color: "text-yellow-500",
-  },
-];
+import { usePortfolio } from "../context/PortfolioContext.jsx";
 
 const Contact = () => {
-  const links = useMemo(() => contactLinks, []);
+  const { contacts } = usePortfolio();
+  const links = contacts;
 
   return (
     <section id="contact" className="py-20 md:py-32">

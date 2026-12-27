@@ -50,12 +50,17 @@ Ensure you have [Node.js](https://nodejs.org/en/) (which includes `npm`) install
     git clone https://github.com/prem-raichura/Portfolio.git
     cd Portfolio
     ```
-2.  **Install dependencies:**
+2.  **Start the server** (fetches the content from PortOS and keeps the API key private):
     ```bash
+    cd server
     npm install
+    cp .env.example .env   # then add your PortOS API key
+    npm run dev
     ```
-3.  **Run the development server:**
+3.  **Start the client** in a second terminal, from the project root:
     ```bash
+    cd client
+    npm install
     npm run dev
     ```
     Your portfolio will now be accessible in your browser at `http://localhost:5173`.
@@ -65,6 +70,7 @@ Ensure you have [Node.js](https://nodejs.org/en/) (which includes `npm`) install
 ## 🌐 Deployment
 
 This project is deployed using Vercel, ensuring seamless updates with every push to the `main` branch.
+The root `vercel.json` builds `client/`, and the functions in `api/` replace the local server. Set `PORTOS_API_KEY` in the Vercel project's environment variables.
 
 -   **Live Site:** [premraichura.me](https://premraichura.me/)
 

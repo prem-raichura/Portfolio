@@ -1,0 +1,28 @@
+/* Every colour, font, size and easing of the site. tailwind.config.js exposes the same names. */
+:root {
+  /* The dark desk and what lies on it */
+  --desk: #222524;
+  --desk-raised: #2f3331;
+  --ink: #ebe8e1;
+  --ink-quiet: #a9a8a0;
+
+  /* The ivory sheet and the card */
+  --sheet: #ebe8e1;
+  --card: #dedad1;
+  --sheet-ink: #222524;
+  --sheet-quiet: #5f605a;
+  --sheet-rule: #22252433;
+
+  --font-head: "IBM Plex Mono", ui-monospace, monospace;
+  --font-text: "Newsreader Variable", Georgia, serif;
+
+  /* The sheet never touches the screen edges */
+  --gutter: clamp(12px, 4.2vw, 84px);
+  --sheet-width: min(100vw - 2 * var(--gutter), 1640px);
+  --sheet-padding: clamp(20px, 4.2vw, 68px);
+  --column-gap: 28px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.7, 0, 0.25, 1);
+  --spring: linear(0, 0.36 12%, 0.79 26%, 1.02 38%, 1.055 47%, 1.02 60%, 0.994 74%, 1);
+}

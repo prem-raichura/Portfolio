@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.png" />
+    <link rel="icon" type="image/png" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portfolio | Prem</title>
+    <title>Prem Raichura | Portfolio</title>
     <meta name="description" content="Prem Raichura - Backend Developer skilled in Laravel, Django, Python, AI/ML, YOLO, and full-stack engineering. Explore my projects, research publications, and achievements." />
     <meta name="keywords" content="Prem Raichura, Backend Developer, Python Developer, Django Developer, Laravel Developer, Machine Learning, AI Engineer, YOLO, TrafficEye, Researcher, Portfolio" />
     <meta name="author" content="Prem Raichura" />
@@ -14,7 +14,7 @@
     <meta name="robots" content="index, follow" />
 
     <!-- THEME COLOR -->
-    <meta name="theme-color" content="#0f0f0f" />
+    <meta name="theme-color" content="#222524" />
 
     <!-- OPEN GRAPH -->
     <meta property="og:title" content="Prem Raichura - Backend Developer & AI/ML Engineer" />
@@ -30,16 +30,16 @@
     <meta name="twitter:description" content="Explore my backend engineering, AI/ML research, and portfolio." />
     <meta name="twitter:image" content="https://prem-raichura.vercel.app/og-image.png" />
 
-    <!-- PRELOAD FONTS (ADD REAL FONT PATHS) -->
-    <link rel="preload" href="/fonts/handwritten.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- PRELOADS: the content and the two fonts seen first -->
+    <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
 
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Prem Raichura",
-      "image": "https://prem-raichura.vercel.app/profile.jpg",
       "description": "Backend Developer specializing in Python, Laravel, Django, AI/ML, and deep learning research.",
       "email": "mailto:premraichura7@gmail.com",
       "url": "https://prem-raichura.vercel.app",
@@ -57,22 +57,18 @@
       }
     }
     </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Prem Raichura Portfolio",
-      "url": "https://prem-raichura.vercel.app",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://prem-raichura.vercel.app/?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Prem Raichura</h1>
+      <p>This page needs JavaScript. You can also reach me here:</p>
+      <p>
+        <a href="mailto:premraichura7@gmail.com">premraichura7@gmail.com</a>,
+        <a href="https://www.linkedin.com/in/prem-raichura">LinkedIn</a>,
+        <a href="https://github.com/prem-raichura">GitHub</a>
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

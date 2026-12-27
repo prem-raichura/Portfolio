@@ -1,0 +1,165 @@
+/* All movement that plays by itself. It is skipped for visitors who ask their device for
+   less motion, and on paper; everything is then visible from the start. */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Opening: the letters drop in, the sheet unrolls, the tabs slide out */
+  .name span {
+    translate: 0 var(--shift, 0px); /* set by useDriftingLetters */
+    transition: translate 0.3s ease-out;
+    animation: letter-drop 0.95s calc(0.12s + var(--letter) * 45ms) var(--spring) backwards;
+  }
+
+  .sheet {
+    animation: sheet-unroll 0.9s var(--ease-in-out) backwards;
+  }
+
+  .sheet > * {
+    animation: fade-in 0.5s 0.5s backwards;
+  }
+
+  .tabs a {
+    animation: tab-slide 0.55s calc(0.8s + var(--tab) * 55ms) var(--ease-out) backwards;
+  }
+
+  .loading {
+    animation: fade-in 0.5s 1.2s backwards;
+  }
+
+  /* Rows: --row and --delay are set by useRevealRows */
+  [data-reveal]:not([data-seen]) {
+    opacity: 0;
+  }
+
+  [data-reveal][data-seen] {
+    animation: row-settle 0.95s var(--delay, 0s) var(--spring) backwards;
+  }
+
+  /* Footer: the card drops out and swings to rest */
+  .footer:not([data-arrived]) .card {
+    transform: translateY(-104%);
+  }
+
+  .footer:not([data-arrived]) :is(.closing > *, .footer-end) {
+    opacity: 0;
+  }
+
+  .footer[data-arrived] .card {
+    animation: card-drop 1.5s var(--ease-out) backwards;
+  }
+
+  .footer[data-arrived] .closing > * {
+    --row: 0;
+    animation: row-settle 0.95s 0.55s var(--spring) backwards;
+  }
+
+  .footer[data-arrived] .closing > :nth-child(2) {
+    --row: 1;
+    animation-delay: 0.64s;
+  }
+
+  .footer[data-arrived] .closing > :nth-child(3) {
+    --row: 2;
+    animation-delay: 0.73s;
+  }
+
+  .tag {
+    animation:
+      tag-swing 1.3s var(--ease-out),
+      fade-in 0.3s 2.9s reverse forwards;
+  }
+
+  .footer[data-arrived] .footer-end {
+    animation: fade-in 0.6s 0.9s backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+@keyframes letter-drop {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from));
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-26px);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes row-settle {
+  from {
+    opacity: 0;
+    transform: translateY(calc(16px + var(--row, 0) * 9px));
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes tab-slide {
+  from {
+    translate: -40px 0;
+    clip-path: inset(0 0 0 40px);
+  }
+}
+
+@keyframes card-drop {
+  0% {
+    transform: translateY(-104%);
+  }
+  45% {
+    transform: translateY(0);
+  }
+  62% {
+    transform: rotate(-3.2deg);
+  }
+  80% {
+    transform: rotate(-0.9deg);
+  }
+}
+
+@keyframes tag-swing {
+  0% {
+    transform: translateY(-34px) rotate(0);
+    clip-path: inset(34px -10px -10px);
+  }
+  30% {
+    transform: rotate(9deg);
+    clip-path: inset(-12px -10px -10px);
+  }
+  55% {
+    transform: rotate(-9deg);
+  }
+  78% {
+    transform: rotate(1deg);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  @keyframes tab-slide {
+    from {
+      translate: 0 50px;
+    }
+  }
+}

@@ -1,13 +1,34 @@
-import { useContext } from "react";
-import { PortfolioContext } from "../context/PortfolioContext.js";
+import { useCallback, useEffect, useState } from "react";
+import { buildResume } from "../lib/buildResume.js";
+import { fetchPortfolio } from "../services/portfolioApi.js";
 
-export function usePortfolioStatus() {
-  const context = useContext(PortfolioContext);
-  if (!context) throw new Error("usePortfolio must be used inside <PortfolioProvider>");
-  return context;
-}
+const LOADING = { status: "loading", resume: null };
 
-// For the sections. App only renders them once the data has loaded.
+// Loads the content once. status: "loading" | "ready" | "error"
 export function usePortfolio() {
-  return usePortfolioStatus().portfolio;
+  const [state, setState] = useState(LOADING);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetchPortfolio()
+      .then((payload) => {
+        const resume = buildResume(payload);
+        if (active) setState({ status: "ready", resume });
+      })
+      .catch((error) => {
+        console.error(error);
+        if (active) setState({ status: "error", resume: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  const retry = useCallback(() => {
+    setState(LOADING);
+    setAttempt((count) => count + 1);
+  }, []);
+
+  return { ...state, retry };
 }

@@ -1,0 +1,98 @@
+/* A business card that drops out from under the sheet, and the way to the next portfolio */
+
+.footer-main {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  column-gap: var(--column-gap);
+  margin: 0 var(--sheet-padding);
+}
+
+.footer a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.card {
+  z-index: 1;
+  grid-column: 1 / 6;
+  padding: 44px clamp(22px, 2.4vw, 36px) 26px;
+  background: var(--card);
+  color: var(--sheet-ink);
+  transform: rotate(-1.6deg);
+  transform-origin: 20% 0;
+}
+
+.card h2 {
+  margin-bottom: 12px;
+  font-size: 24.72px;
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+
+.card p {
+  margin-bottom: 18px;
+  color: var(--sheet-quiet);
+}
+
+.card-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+}
+
+.closing {
+  grid-column: 7 / 13;
+  padding: 60px 0 50px;
+}
+
+.closing h2 {
+  font-size: calc(clamp(22px, 1.8vw, 28px) * 1.03);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+
+.closing p {
+  max-width: 26em;
+  margin: 12px 0 24px;
+  color: var(--ink-quiet);
+}
+
+.footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 30px;
+  margin: 0 var(--sheet-padding);
+  padding: 22px 0 28px;
+  color: var(--ink-quiet);
+  font-size: 17px;
+}
+
+@media (max-width: 900px) {
+  .footer-main {
+    margin: 0 10px;
+  }
+
+  .card,
+  .closing {
+    grid-column: 1 / -1;
+  }
+
+  .card {
+    padding: 36px 22px 20px;
+  }
+
+  .closing {
+    padding: 38px 10px 30px;
+  }
+
+  /* Leaves room for the row of section tabs */
+  .footer-end {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}

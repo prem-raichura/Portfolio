@@ -1,0 +1,9 @@
+@import "tailwindcss/base";
+@import "./tokens.css";
+@import "./base.css";
+@import "tailwindcss/components";
+@import "./sheet.css";
+@import "./tabs.css";
+@import "./footer.css";
+@import "./motion.css";
+@import "tailwindcss/utilities";

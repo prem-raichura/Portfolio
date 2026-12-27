@@ -1,0 +1,77 @@
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 18px/1.55 var(--font-text);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  font-family: var(--font-head);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: 1em;
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* Sections receive focus after a jump, only so that the Tab key continues from there. */
+section:focus {
+  outline: none;
+}
+
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 3px 24px 0;
+  background: var(--ink);
+  color: var(--desk);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: color-mix(in oklab, var(--ink) 86%, var(--desk));
+}
+
+.button-dark {
+  background: var(--sheet-ink);
+  color: var(--sheet);
+}
+
+.button-dark:hover {
+  background: color-mix(in oklab, var(--sheet-ink) 86%, var(--sheet));
+}

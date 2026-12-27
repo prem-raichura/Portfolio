@@ -2,32 +2,32 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <url>
-    <loc>https://premraichura.me/</loc>
+    <loc>https://prem-raichura.vercel.app/</loc>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://premraichura.me/#about</loc>
+    <loc>https://prem-raichura.vercel.app/#about</loc>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://premraichura.me/#skills</loc>
+    <loc>https://prem-raichura.vercel.app/#skills</loc>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://premraichura.me/#projects</loc>
+    <loc>https://prem-raichura.vercel.app/#projects</loc>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://premraichura.me/#achievements</loc>
+    <loc>https://prem-raichura.vercel.app/#achievements</loc>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://premraichura.me/#contact</loc>
+    <loc>https://prem-raichura.vercel.app/#contact</loc>
     <priority>0.7</priority>
   </url>
 

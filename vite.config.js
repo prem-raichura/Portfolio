@@ -1,7 +1,14 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react-swc'
+import react from "@vitejs/plugin-react-swc";
+import { defineConfig, loadEnv } from "vite";
+import localApi from "./vite-plugin-local-api.js";
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-})
+export default defineConfig(({ mode }) => {
+  // Gives the api/ functions their key from .env.local. It never reaches the browser:
+  // Vite only adds variables that start with VITE_ to the site's code.
+  Object.assign(process.env, loadEnv(mode, process.cwd(), "PORTOS_"));
+
+  return {
+    plugins: [react(), localApi()],
+    test: { include: ["tests/**/*.test.js"] },
+  };
+});

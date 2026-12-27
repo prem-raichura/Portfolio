@@ -120,17 +120,6 @@ export const EDUCATION = [
   },
 ];
 
-// Awards and certificates that this page leaves out on purpose. Projects and papers need no
-// list: only the ones marked Featured in the admin are shown.
-export const HIDDEN = new Set([
-  "aisehack-20-first-prize-national-finals-150000",
-  "aisehack-2026-shortlisted-for-phase-2",
-  "tic-tech-toe-2024-top-22-of-120-teams",
-  "trafficeye-conference-presentation-grant-2500",
-  "smart-india-hackathon-2025-shortlisted-internal-round",
-  "mathematics-driven-machine-learning-five-day-training",
-]);
-
 export const CLOSING = {
   title: "Want to explore more of my work?",
   text: "Open to machine learning and full-stack roles, and to research collaboration.",

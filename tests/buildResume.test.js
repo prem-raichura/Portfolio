@@ -40,12 +40,14 @@ describe("buildResume", () => {
     expect(email).toBe("me@example.com");
   });
 
-  it("writes the dates of a job in words", () => {
+  it("shows only the jobs with a star, with their dates in words", () => {
     const { experience } = build({
       experience: [
-        { slug: "a", role: "A", company: "X", startDate: "2025-08-01T12:00:00.000Z", isCurrent: true, description: "Did A." },
-        { slug: "b", role: "B", startDate: "2025-12-29T12:00:00.000Z", endDate: "2026-04-20T12:00:00.000Z" },
-        { slug: "c", role: "C" },
+        { slug: "a", role: "A", featured: true, company: "X", startDate: "2025-08-01T12:00:00.000Z", isCurrent: true, description: "Did A." },
+        { slug: "b", role: "B", featured: true, startDate: "2025-12-29T12:00:00.000Z", endDate: "2026-04-20T12:00:00.000Z" },
+        { slug: "c", role: "C", featured: true },
+        { slug: "d", role: "No star", featured: false },
+        { slug: "e", role: "Star unknown" },
       ],
     }).sections;
     expect(experience.map(({ when }) => when)).toEqual(["August 2025 to now", "December 2025 to April 2026", ""]);
@@ -102,7 +104,7 @@ describe("buildResume", () => {
     expect(project({ github })[0].record).toEqual({ slug: "p", title: "P" });
     expect(project(null)).toEqual([]);
 
-    const [job] = build({ experience: [{ role: "R", links: { github, website: " ", portfolio: "https://x.example" } }] }).sections
+    const [job] = build({ experience: [{ role: "R", featured: true, links: { github, website: " ", portfolio: "https://x.example" } }] }).sections
       .experience;
     expect(job.links).toEqual([
       { label: "GitHub", href: github },
@@ -121,10 +123,9 @@ describe("buildResume", () => {
     expect(awards.map(({ href }) => href)).toEqual(["https://linkedin.example", "https://event.example", ""]);
   });
 
-  it("keeps certificates apart from awards, newest first, and leaves hidden records out", () => {
+  it("keeps certificates apart from awards, newest first", () => {
     const { awards, certificates } = build({
       certificates: [
-        { slug: "aisehack-20-first-prize-national-finals-150000", type: "achievement", title: "Hidden" },
         { slug: "new-award", type: "achievement", title: "New award", issuer: "KSV", issueDate: "2026-11-02T00:00:00.000Z" },
         { slug: "undated", type: "certificate", title: "Undated", issuer: "NPTEL" },
         { slug: "older", type: "certificate", title: "Older", issueDate: "2026-09-20T00:00:00.000Z" },

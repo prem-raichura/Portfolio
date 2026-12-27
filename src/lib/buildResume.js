@@ -4,7 +4,6 @@ import {
   EDUCATION,
   EXPERIENCE,
   FIRST_TEXT,
-  HIDDEN,
   PAPERS,
   PROJECTS,
 } from "../content/resume.js";
@@ -14,6 +13,9 @@ import {
 //
 // An entry is { id, title, meta, when?, details?, href?, links? }. href turns the title into
 // a link; links are shown below it as { label, href, event?, record? }.
+//
+// The star in the admin decides what is shown. For projects, papers and jobs it sets featured.
+// Awards and certificates without a star are already left out by PortOS.
 
 const PROFILE_LABELS = {
   linkedin: "LinkedIn",
@@ -27,7 +29,7 @@ const JOB_LINK_LABELS = { github: "GitHub", website: "Website", live: "Live site
 
 const text = (value) => (typeof value === "string" ? value.trim() : "");
 const list = (value) => (Array.isArray(value) ? value : []);
-const visible = (records) => list(records).filter((record) => record && !HIDDEN.has(record.slug));
+const starred = (records) => list(records).filter((record) => record?.featured);
 const sentences = (...parts) => parts.map(text).filter(Boolean).join(". ");
 const paragraphs = (value) => value.split(/\s*\n\s*/).filter(Boolean);
 const firstSentence = (value) => text(value).match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text(value);
@@ -47,17 +49,17 @@ function month(date) {
 
 export function buildResume(payload) {
   const { profile, projects, experience, certificates } = payload?.portfolio ?? {};
-  const featured = list(projects).filter((record) => record?.featured);
-  const credentials = visible(certificates);
+  const work = starred(projects);
+  const credentials = list(certificates).filter(Boolean);
   const isPaper = (record) => record.type === "research";
   const isCertificate = (record) => record.type === "certificate";
 
   return {
     ...buildProfile(profile),
     sections: {
-      experience: visible(experience).map(toJob),
-      research: featured.filter(isPaper).map(toPaper),
-      projects: featured.filter((record) => !isPaper(record)).map(toProject),
+      experience: starred(experience).map(toJob),
+      research: work.filter(isPaper).map(toPaper),
+      projects: work.filter((record) => !isPaper(record)).map(toProject),
       awards: credentials.filter((record) => !isCertificate(record)).map(toAward),
       certificates: credentials.filter(isCertificate).sort(newestFirst).map(toCertificate),
       education: EDUCATION,

@@ -12,7 +12,8 @@ import {
 // Turns the PortOS answer into the sections of the page. Missing fields become empty
 // values, so a half-filled record in the admin can't break the page.
 //
-// An entry is { id, title, meta, when?, details?, href?, link?, track? }.
+// An entry is { id, title, meta, when?, details?, href?, links? }. href turns the title into
+// a link; links are shown below it as { label, href, event?, record? }.
 
 const PROFILE_LABELS = {
   linkedin: "LinkedIn",
@@ -20,6 +21,9 @@ const PROFILE_LABELS = {
   scholar: "Google Scholar",
   orcid: "ORCID",
 };
+
+// Names for the links of a job in the admin.
+const JOB_LINK_LABELS = { github: "GitHub", website: "Website", live: "Live site", demo: "Demo", other: "Document" };
 
 const text = (value) => (typeof value === "string" ? value.trim() : "");
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -83,6 +87,20 @@ function firstText(adminText, { replaces, text: replacement }) {
   return current.startsWith(replaces) ? replacement : current;
 }
 
+// The links of a project or paper. A demo is shown only when it differs from the live link.
+function workLinks(work, mainLabel) {
+  const live = text(work.links?.live);
+  const demo = text(work.links?.demo);
+  const record = { slug: work.slug, title: work.title };
+  return [
+    { label: mainLabel, href: live || demo, event: "live-demo-click" },
+    { label: "Demo", href: live && demo !== live ? demo : "", event: "live-demo-click" },
+    { label: "GitHub", href: text(work.links?.github), event: "github-click" },
+  ]
+    .filter(({ href }) => href)
+    .map((link) => ({ ...link, record }));
+}
+
 function toJob(job) {
   const end = job.isCurrent ? "now" : month(job.endDate);
   return {
@@ -91,20 +109,20 @@ function toJob(job) {
     meta: text(job.company),
     when: [month(job.startDate), end].filter(Boolean).join(" to "),
     details: EXPERIENCE[job.slug] ?? text(job.description),
+    links: Object.entries(job.links ?? {})
+      .filter(([, url]) => text(url))
+      .map(([name, url]) => ({ label: JOB_LINK_LABELS[name] ?? capitalise(name), href: text(url) })),
   };
 }
 
 function toPaper(paper) {
   const known = PAPERS[paper.slug];
-  const isPublished = !["accepted", "underreview"].includes(paper.status);
-  const url = text(paper.links?.live) || text(paper.links?.demo);
   return {
     id: paper.slug || paper.title,
     title: known?.title ?? text(paper.title),
     meta: paperStatus(paper, known),
     details: known?.summary ?? text(paper.description),
-    link: isPublished && url ? { href: url, label: "Read the paper" } : null,
-    track: { slug: paper.slug, title: paper.title },
+    links: workLinks(paper, "Read the paper"),
   };
 }
 
@@ -125,6 +143,7 @@ function toProject(project) {
     id: project.slug || project.title,
     title: text(project.title),
     meta: PROJECTS[project.slug] ?? firstSentence(project.description),
+    links: workLinks(project, "Live site"),
   };
 }
 
@@ -134,6 +153,7 @@ function toAward(award) {
     id: award.slug || award.title,
     title: known?.title ?? text(award.title),
     meta: known?.result ?? sentences(award.issuer, month(award.issueDate)),
+    href: text(award.linkedin) || text(award.url),
   };
 }
 
@@ -142,7 +162,7 @@ function toCertificate(certificate) {
     id: certificate.slug || certificate.title,
     title: CERTIFICATES[certificate.slug] ?? text(certificate.title),
     meta: sentences(certificate.issuer, month(certificate.issueDate)),
-    href: text(certificate.url),
+    href: text(certificate.url) || text(certificate.linkedin),
   };
 }
 

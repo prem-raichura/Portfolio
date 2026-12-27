@@ -3,7 +3,7 @@
 // A record without an entry here still shows up, with its admin text.
 
 export const NAME = "Prem Raichura";
-export const ROLE = "Machine Learning and Full-Stack Developer in Gandhinagar, India.";
+export const ROLE = "Machine Learning and Full-Stack Developer";
 
 export const SECTIONS = [
   { id: "experience", label: "Experience" },

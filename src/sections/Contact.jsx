@@ -7,7 +7,7 @@ export default function Contact({ resume }) {
     <section className="contact" aria-label="Contact">
       {resumeUrl && (
         <OutLink className="button button-dark" href={resumeUrl} event="resume-download">
-          Resume PDF
+          Resume
         </OutLink>
       )}
       {email && <a href={`mailto:${email}`}>{email}</a>}

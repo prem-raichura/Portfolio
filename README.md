@@ -1,4 +1,4 @@
-# [PREMRAICHURA](https://prem-raichura.vercel.app)
+# [PREMRAICHURA](https://www.premraichura.com)
 
 My personal portfolio.
 

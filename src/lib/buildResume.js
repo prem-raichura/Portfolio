@@ -12,7 +12,8 @@ import {
 // values, so a half-filled record in the admin can't break the page.
 //
 // An entry is { id, title, meta, when?, details?, href?, links? }. href turns the title into
-// a link; links are shown below it as { label, href, event?, record? }.
+// a link; links are shown below it as { label, href, event?, record? }. record names the project
+// or paper in the analytics; on the entry itself it counts opening the details.
 //
 // The star in the admin decides what is shown. For projects, papers and jobs it sets featured.
 // Awards and certificates without a star are already left out by PortOS.
@@ -125,6 +126,7 @@ function toPaper(paper) {
     meta: paperStatus(paper, known),
     details: known?.summary ?? text(paper.description),
     links: workLinks(paper, "Read the paper"),
+    record: { slug: paper.slug, title: paper.title },
   };
 }
 

@@ -4,7 +4,15 @@
 const DEFAULT_BASE_URL = "https://portfolio-admin-pdg8.vercel.app";
 const TIMEOUT_MS = 8000;
 
-export const TRACKED_EVENTS = new Set(["github-click", "live-demo-click", "resume-download"]);
+// What this site can report, and the PortOS counters each event raises.
+export const EVENTS = {
+  visit: ["portfolio-visit"],
+  "github-click": ["github-click"],
+  "live-demo-click": ["live-demo-click"],
+  "project-click": ["project-click"],
+  "resume-download": ["resume-download"],
+  "email-click": ["contact-submission"], // the site has no contact form
+};
 
 async function callPortos(path, options = {}) {
   const apiKey = process.env.PORTOS_API_KEY;
@@ -12,7 +20,7 @@ async function callPortos(path, options = {}) {
 
   const response = await fetch(`${process.env.PORTOS_BASE_URL || DEFAULT_BASE_URL}${path}`, {
     ...options,
-    headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
+    headers: { "x-api-key": apiKey, "Content-Type": "application/json", ...options.headers },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`PortOS ${path} answered ${response.status}`);
@@ -20,10 +28,12 @@ async function callPortos(path, options = {}) {
 }
 
 export async function getPortfolio() {
-  const response = await callPortos("/api/public");
+  // PortOS would count every request as a visit, but the answer is cached and shared.
+  // The page reports its visits itself, through /api/track.
+  const response = await callPortos("/api/public", { headers: { "x-track-visit": "false" } });
   return response.json();
 }
 
-export async function sendEvent(event, details) {
-  await callPortos(`/api/analytics/${event}`, { method: "POST", body: JSON.stringify(details) });
+export async function sendEvent(endpoint, details) {
+  await callPortos(`/api/analytics/${endpoint}`, { method: "POST", body: JSON.stringify(details) });
 }

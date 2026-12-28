@@ -9,7 +9,17 @@ export async function fetchPortfolio() {
   return response.json();
 }
 
-// Records a click in the PortOS analytics. Failures are ignored on purpose.
+// The site the visitor came from, such as "linkedin.com", or "direct".
+export function visitSource(referrer, ownHost) {
+  try {
+    const host = new URL(referrer).hostname.replace(/^www\./, "");
+    return host && host !== ownHost ? host : "direct";
+  } catch {
+    return "direct"; // no referrer
+  }
+}
+
+// Records a visit or a click in the PortOS analytics. Failures are ignored on purpose.
 export function track(event, project) {
   fetch("/api/track", {
     method: "POST",
@@ -17,7 +27,7 @@ export function track(event, project) {
     body: JSON.stringify({
       event,
       path: window.location.pathname,
-      source: document.referrer ? "referral" : "direct",
+      source: visitSource(document.referrer, window.location.hostname),
       projectSlug: project?.slug,
       title: project?.title,
     }),

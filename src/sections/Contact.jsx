@@ -1,3 +1,4 @@
+import EmailLink from "../components/EmailLink.jsx";
 import OutLink from "../components/OutLink.jsx";
 import ProfileLinks from "../components/ProfileLinks.jsx";
 
@@ -10,7 +11,7 @@ export default function Contact({ resume }) {
           Resume
         </OutLink>
       )}
-      {email && <a href={`mailto:${email}`}>{email}</a>}
+      {email && <EmailLink email={email} />}
       <ProfileLinks profiles={profiles} className="contact-profiles" />
     </section>
   );

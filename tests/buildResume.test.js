@@ -83,6 +83,7 @@ describe("buildResume", () => {
     expect(paper("published")).toMatchObject({
       meta: "IEEE, AISIGHSD 2026",
       links: [{ label: "Read the paper", href: "https://doi.org/1", event: "live-demo-click" }],
+      record: { slug: paperSlug },
     });
   });
 

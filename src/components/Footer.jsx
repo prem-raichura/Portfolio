@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { CLOSING, NAME, ROLE } from "../content/resume.js";
 import { useArrived } from "../hooks/useArrived.js";
 import { prefersReducedMotion } from "../lib/motion.js";
+import EmailLink from "./EmailLink.jsx";
 import ExploreButton from "./ExploreButton.jsx";
 import ProfileLinks from "./ProfileLinks.jsx";
 
@@ -23,7 +24,7 @@ export default function Footer({ resume }) {
           <div className="card">
             <h2>{NAME}</h2>
             <p>{ROLE}</p>
-            {email && <a href={`mailto:${email}`}>{email}</a>}
+            {email && <EmailLink email={email} />}
             <ProfileLinks profiles={profiles} className="card-profiles" />
           </div>
           <div className="closing">

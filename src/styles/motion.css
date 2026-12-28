@@ -17,6 +17,10 @@
     animation: fade-in 0.5s 0.5s backwards;
   }
 
+  .portrait {
+    animation: portrait-print 1.1s 0.7s var(--ease-in-out) backwards;
+  }
+
   .tabs a {
     animation: tab-slide 0.55s calc(0.8s + var(--tab) * 55ms) var(--ease-out) backwards;
   }
@@ -95,6 +99,15 @@
   from {
     clip-path: inset(0 0 100% 0);
     transform: translateY(-26px);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes portrait-print {
+  from {
+    clip-path: inset(0 0 100% 0);
   }
   to {
     clip-path: inset(0);

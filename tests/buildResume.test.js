@@ -10,7 +10,7 @@ describe("buildResume", () => {
     "returns empty values when PortOS sends %j",
     (payload) => {
       const { sections, ...profile } = buildResume(payload);
-      expect(profile).toEqual({ headline: "", bio: [], resumeUrl: "", email: "", profiles: [] });
+      expect(profile).toEqual({ headline: "", bio: [], photo: "", resumeUrl: "", email: "", profiles: [] });
       for (const id of ["experience", "research", "projects", "awards", "certificates", "skills"]) {
         expect(sections[id]).toEqual([]);
       }
@@ -25,6 +25,14 @@ describe("buildResume", () => {
     const after = build({ profile: { headline: "New headline", bio: "One.\r\n\r\nTwo." } });
     expect(after.headline).toBe("New headline");
     expect(after.bio).toEqual(["One.", "Two."]);
+  });
+
+  it("takes the photo from the admin's avatar, sized for the page", () => {
+    const photo = (avatar) => build({ profile: { avatar } }).photo;
+    expect(photo("https://res.cloudinary.com/x/image/upload/v1/avatars/me.png")).toBe(
+      "https://res.cloudinary.com/x/image/upload/c_limit,w_960/f_auto/q_auto/v1/avatars/me.png"
+    );
+    expect(photo("https://avatars.githubusercontent.com/u/1")).toBe("https://avatars.githubusercontent.com/u/1");
   });
 
   it("lists the profiles in a fixed order, then any other link, and skips empty ones", () => {

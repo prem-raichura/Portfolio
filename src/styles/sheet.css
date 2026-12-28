@@ -80,6 +80,16 @@
   display: grid;
   grid-column: 9 / 13;
   align-content: start;
+  width: min(100%, clamp(300px, 22vw, 400px)); /* photo, button and links share both edges */
+}
+
+/* The photo from the admin */
+.portrait {
+  width: 100%;
+  aspect-ratio: 1.12;
+  margin-bottom: 14px;
+  object-fit: cover;
+  object-position: 50% 62%;
 }
 
 .contact a:not(.button) {
@@ -98,8 +108,12 @@
 .contact-profiles {
   display: grid;
   grid-template-columns: auto auto;
-  justify-content: start;
-  column-gap: 34px;
+  justify-content: space-between;
+}
+
+/* The second column ends where the button ends */
+.contact-profiles a:nth-child(even) {
+  justify-self: end;
 }
 
 /* Sections and their entries */
@@ -274,11 +288,19 @@
 
 @media (max-width: 900px) {
   .sheet {
-    row-gap: 46px;
+    gap: 46px 0; /* one column: twelve gaps would be wider than a small phone */
   }
 
   .sheet > * {
     grid-column: 1 / -1;
+  }
+
+  .contact {
+    width: min(100%, 340px);
+  }
+
+  .portrait {
+    aspect-ratio: 1.24;
   }
 
   .column-wide,

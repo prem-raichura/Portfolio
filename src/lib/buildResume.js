@@ -77,12 +77,19 @@ function buildProfile(profile) {
   return {
     headline: firstText(profile?.headline, FIRST_TEXT.headline),
     bio: paragraphs(firstText(profile?.bio, FIRST_TEXT.bio)),
+    photo: photoUrl(profile?.avatar),
     resumeUrl: text(profile?.resume),
     email: text(links.email).replace(/^mailto:/i, ""),
     profiles: [...known, ...others]
       .filter((name) => text(links[name]))
       .map((name) => ({ name, label: PROFILE_LABELS[name] ?? capitalise(name), href: text(links[name]) })),
   };
+}
+
+// The avatar from the admin. Cloudinary sends it no larger than the page needs, in the
+// smallest format the browser can show.
+function photoUrl(avatar) {
+  return text(avatar).replace("/image/upload/", "/image/upload/c_limit,w_960/f_auto/q_auto/");
 }
 
 function firstText(adminText, { replaces, text: replacement }) {

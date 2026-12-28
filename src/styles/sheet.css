@@ -80,26 +80,17 @@
   display: grid;
   grid-column: 9 / 13;
   align-content: start;
-  width: min(100%, clamp(300px, 22vw, 400px)); /* photo, button and links share both edges */
-}
-
-/* The photo from the admin */
-.portrait {
-  width: 100%;
-  aspect-ratio: 1.12;
-  margin-bottom: 14px;
-  object-fit: cover;
-  object-position: 50% 62%;
 }
 
 .contact a:not(.button) {
   display: flex;
   align-items: center;
+  width: fit-content;
   min-height: 40px;
 }
 
 .contact .button {
-  margin-bottom: 12px;
+  margin-block: 18px 6px;
   font-size: inherit;
   font-weight: inherit;
   padding-block: 0;
@@ -111,9 +102,31 @@
   justify-content: space-between;
 }
 
-/* The second column ends where the button ends */
-.contact-profiles a:nth-child(even) {
-  justify-self: end;
+/* With a photo: the links stand close to its right edge */
+.contact[data-photo] {
+  --photo-room: calc(100% - 24px - 6.3em); /* what the gap and the longest link leave free */
+  grid-template-columns: min(14.4vw, 282px, var(--photo-room)) minmax(0, 1fr);
+  column-gap: 24px;
+  margin-top: calc(clamp(23px, 2.5vw, 46px) * 0.285); /* level with the capitals of the headline */
+}
+
+.contact[data-photo] > :not(.portrait, .contact-profiles) {
+  grid-column: 1 / -1;
+}
+
+.portrait {
+  width: 100%;
+  height: clamp(184px, 13.2vw, 240px);
+  object-fit: cover;
+}
+
+.contact[data-photo] .contact-profiles {
+  grid-template-columns: auto;
+  align-content: center;
+}
+
+.contact[data-photo] .contact-profiles a {
+  min-height: 2.3em;
 }
 
 /* Sections and their entries */
@@ -296,11 +309,12 @@
   }
 
   .contact {
-    width: min(100%, 340px);
+    width: min(100%, 360px);
   }
 
-  .portrait {
-    aspect-ratio: 1.24;
+  .contact[data-photo] {
+    grid-template-columns: var(--photo-room) minmax(0, 1fr);
+    margin-top: 0;
   }
 
   .column-wide,

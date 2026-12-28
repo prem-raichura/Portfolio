@@ -27,10 +27,10 @@ describe("buildResume", () => {
     expect(after.bio).toEqual(["One.", "Two."]);
   });
 
-  it("takes the photo from the admin's avatar, sized for the page", () => {
+  it("takes the photo from the admin's avatar, cropped around the face", () => {
     const photo = (avatar) => build({ profile: { avatar } }).photo;
     expect(photo("https://res.cloudinary.com/x/image/upload/v1/avatars/me.png")).toBe(
-      "https://res.cloudinary.com/x/image/upload/c_limit,w_960/f_auto/q_auto/v1/avatars/me.png"
+      "https://res.cloudinary.com/x/image/upload/c_thumb,g_face,w_760,h_700,z_0.54/f_auto/q_auto/v1/avatars/me.png"
     );
     expect(photo("https://avatars.githubusercontent.com/u/1")).toBe("https://avatars.githubusercontent.com/u/1");
   });

@@ -86,10 +86,10 @@ function buildProfile(profile) {
   };
 }
 
-// The avatar from the admin. Cloudinary sends it no larger than the page needs, in the
+// The avatar from the admin. Cloudinary crops it around the face and sends it in the
 // smallest format the browser can show.
 function photoUrl(avatar) {
-  return text(avatar).replace("/image/upload/", "/image/upload/c_limit,w_960/f_auto/q_auto/");
+  return text(avatar).replace("/image/upload/", "/image/upload/c_thumb,g_face,w_760,h_700,z_0.54/f_auto/q_auto/");
 }
 
 function firstText(adminText, { replaces, text: replacement }) {

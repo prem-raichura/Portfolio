@@ -63,5 +63,5 @@ function showLoadError() {
 
 // A turned phone (see scene/index.js) and the way to the text and back are still the same visit.
 const cameFromHere = document.referrer.split("?")[0] === location.origin + location.pathname;
-if (!history.state?.place && !cameFromHere) track("visit");
+if (!history.state?.isTurned && !cameFromHere) track("visit");
 start();

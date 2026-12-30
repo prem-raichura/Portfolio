@@ -24,13 +24,23 @@ function lay() {
 }
 lay();
 
-// /detailed#projects starts in that section, and a turned phone where it was before.
+// The page remembers its place itself: after a phone has been turned, the browser's scroll height would
+// lead somewhere else.
+history.scrollRestoration = "manual";
+
+function remember({ isTurned = false } = {}) {
+  const place = journey.nearest();
+  const { place: known, isTurned: wasTurned } = history.state ?? { place: { n: 0, m: -1 } };
+  if (known.n === place.n && known.m === place.m && !wasTurned === !isTurned) return;
+  history.replaceState(place.n || isTurned ? { place, isTurned } : null, "");
+}
+
+// A page that is loaded again starts where it was, and /detailed#projects in that section.
 const asked = parts.find(({ id }) => id === location.hash.slice(1));
 const place = history.state?.place ?? (asked && { n: asked.n, m: asked.isWall ? -1 : 0 });
 if (place) {
   journey.goTo(place.n, place.m);
   opening.done = 1;
-  history.replaceState(null, "");
 }
 journey.arrive();
 
@@ -49,7 +59,7 @@ function layAgain() {
 addEventListener("resize", () => {
   // A phone that is turned gets the other layout. main.js does not count this as another visit.
   if (isNarrow() !== tallScreen) {
-    history.replaceState({ place: journey.nearest() }, "");
+    remember({ isTurned: true });
     location.reload();
     return;
   }
@@ -63,6 +73,7 @@ run(({ t, dt }) => {
   journey.travel(dt);
   drawDive({ t, dt });
   updateControls();
+  if (journey.isResting) remember();
   drawWaves(renderer, dt);
   drawMenu({ t, dt });
   if (import.meta.env.DEV) window.__ready = true;

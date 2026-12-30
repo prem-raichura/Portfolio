@@ -48,10 +48,11 @@ export function entryElement(entry) {
   return element;
 }
 
-// Words with a hyphen, such as "Real-Time", stay on one line.
+// Words with a hyphen, such as "Real-Time", stay on one line. The spaces are parts of their own, because
+// Chrome does not break a line at a space that follows such a word in the same text.
 export function unbroken(text) {
   return text
-    .split(/(\S*\w-\w\S*)/)
+    .split(/( )/)
     .filter(Boolean)
     .map((part) => (/\w-\w/.test(part) ? make("span", "whole", part) : part));
 }

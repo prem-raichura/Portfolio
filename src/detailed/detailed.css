@@ -1,0 +1,175 @@
+/* The detailed portfolio. It shares nothing with the front page's styles. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #dce2df;
+  --ink: #1c2321;
+  --font: "Libre Caslon Text", Georgia, serif;
+  --font-display: "Libre Caslon Display", Georgia, serif;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 clamp(16px, 1.2vw, 19px) / 1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.whole {
+  white-space: nowrap;
+}
+
+/* Loading and errors */
+#status:not(:empty) {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.4em;
+  place-content: center;
+  min-height: 100svh;
+  padding: 24px;
+  text-align: center;
+  font-size: 1.2em;
+}
+
+/* Only a slow connection gets to see this */
+.waiting {
+  animation: appear 0.4s ease-out 1.2s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+#status button {
+  justify-self: center;
+  min-height: 48px;
+  margin-top: 0.8em;
+  padding: 0 1.6em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+
+/* The plain page */
+.plain {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: clamp(56px, 12vh, 140px) 24px 96px;
+  overflow-wrap: break-word;
+}
+
+.plain h1 {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 9vw, 104px);
+  line-height: 1;
+}
+
+.plain header p {
+  margin-top: 0.8em;
+  font-size: 1.2em;
+}
+
+.plain section {
+  margin-top: 5.5em;
+}
+
+.plain h2 {
+  margin-bottom: 0.8em;
+  font-size: 2.2em;
+  line-height: 1.1;
+}
+
+.plain .entry + .entry {
+  margin-top: 2.6em;
+}
+
+#about .entry + .entry {
+  margin-top: 0.9em;
+}
+
+.plain h3 {
+  margin-bottom: 0.3em;
+  font-size: 1.3em;
+  line-height: 1.25;
+}
+
+.plain .text {
+  margin: 0.6em 0;
+}
+
+.plain li + li {
+  margin-top: 0.3em;
+}
+
+.plain .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4em;
+}
+
+.plain .links a {
+  padding: 0.6em 0;
+}
+
+.plain img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.8em;
+  border-radius: 6px;
+}

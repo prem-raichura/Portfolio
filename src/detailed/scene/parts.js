@@ -294,9 +294,14 @@ export function buildParts() {
     if (part.isWall) layAbout();
     else build(part);
   }
+  fitPicture();
+  warmUp();
+}
+
+// After every change of the number of drawn pixels
+export function fitPicture() {
   const { y } = fitThreshold();
   fitLiquid(y);
-  warmUp();
 }
 
 // Draws everything once now, so nothing has to be prepared in the middle of a movement.

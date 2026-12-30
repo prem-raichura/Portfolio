@@ -3,12 +3,13 @@ import { make } from "../entryElement.js";
 import { drawDive, journey, layDive } from "./dive.js";
 import { updateControls } from "./controls.js";
 import { drawWaves, updateHand } from "./hand.js";
-import { drawMenu, layMenu } from "./menu.js";
+import { drawMenu, fitMenuPicture, layMenu } from "./menu.js";
 import { layout } from "./layout.js";
 import { run } from "./motion.js";
-import { parts } from "./parts.js";
+import { fitPicture, parts } from "./parts.js";
 import { fitRoom, opening } from "./room.js";
-import { isNarrow, renderer, tallScreen } from "./stage.js";
+import { watchSpeed } from "./sharpness.js";
+import { isNarrow, renderer, setSharpness, sharpnessLevels, tallScreen } from "./stage.js";
 import "./scene.css";
 
 // The first thing the Tab key and a screen reader reach: the same content as one calm page.
@@ -68,7 +69,20 @@ addEventListener("resize", () => {
   timer = setTimeout(layAgain, 120);
 });
 
-run(({ t, dt }) => {
+const levelFor = watchSpeed(sharpnessLevels);
+let level = 0;
+
+function keepSmooth(elapsed) {
+  const wanted = levelFor(elapsed);
+  if (wanted === level) return;
+  level = wanted;
+  setSharpness(level);
+  fitPicture();
+  fitMenuPicture();
+}
+
+run(({ t, dt, elapsed }) => {
+  keepSmooth(elapsed);
   updateHand(dt);
   journey.travel(dt);
   drawDive({ t, dt });

@@ -41,15 +41,16 @@ addEventListener("pointermove", (event) => {
   Object.assign(pointer, { x, y, seen: true });
 });
 
-// Calls draw({ t, dt }) for every frame. The browser pauses it while the page is hidden,
-// and dt never gets long, so nothing jumps when a visitor comes back.
+// Calls draw({ t, dt, elapsed }) for every frame. The browser pauses it while the page is hidden, and dt
+// never gets long, so nothing jumps when a visitor comes back. elapsed is the true time since the last frame.
 export function run(draw) {
   const start = performance.now();
   let last = start;
   const tick = (now) => {
-    const dt = clamp((now - last) / 1000, 0, 0.05);
+    const elapsed = (now - last) / 1000;
+    const dt = clamp(elapsed, 0, 0.05);
     last = now;
-    draw({ t: still ? 0 : Math.max(0, now - start) / 1000, dt });
+    draw({ t: still ? 0 : Math.max(0, now - start) / 1000, dt, elapsed });
     pointer.dx *= Math.exp(-dt * 5);
     pointer.dy *= Math.exp(-dt * 5);
     requestAnimationFrame(tick);

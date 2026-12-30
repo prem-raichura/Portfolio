@@ -211,15 +211,20 @@ let gap = 0; // between two pieces
 let top = 0; // of the first piece on a computer
 let threadX = 0;
 
+// After every change of the number of drawn pixels
+export function fitMenuPicture() {
+  renderer.getDrawingBufferSize(pixels);
+  picture?.dispose();
+  picture = new THREE.FramebufferTexture(pixels.x, pixels.y);
+  page.material.uniforms.picture.value = picture;
+}
+
 export function layMenu() {
   layerCamera.right = layout.width;
   layerCamera.top = layout.height;
   layerCamera.bottom = layout.height - layout.full;
   layerCamera.updateProjectionMatrix();
-  renderer.getDrawingBufferSize(pixels);
-  picture?.dispose();
-  picture = new THREE.FramebufferTexture(pixels.x, pixels.y);
-  page.material.uniforms.picture.value = picture;
+  fitMenuPicture();
   nav.classList.toggle("string", tallScreen);
   if (tallScreen) gap = (layout.width - 36) / (items.length - 1);
   else {

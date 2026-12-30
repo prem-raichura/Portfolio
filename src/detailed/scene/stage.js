@@ -33,9 +33,26 @@ export const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 export const casters = new THREE.Group();
 scene.add(casters);
 
+// Drawn pixels for every pixel of the page. The levels are for sharpness.js, from full to least.
+const SHARPNESS = [1, 0.76, 0.58, 0.45];
+const MOST_PIXELS = 9e6; // more than this only costs time, even on a very large screen
+export const sharpnessLevels = SHARPNESS.length;
+let sharpness = SHARPNESS[0];
+
+function fitPixels() {
+  const most = Math.sqrt(MOST_PIXELS / (layout.width * layout.full));
+  const full = Math.min(devicePixelRatio, isNarrow() ? 1.5 : 2, most);
+  renderer.setPixelRatio(Math.max(full * sharpness, Math.min(full, 0.75)));
+}
+
+export function setSharpness(level) {
+  sharpness = SHARPNESS[level];
+  fitPixels();
+}
+
 export function fitCanvas() {
   measure(canvas);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, isNarrow() ? 1.5 : 2));
+  fitPixels();
   renderer.setSize(layout.width, layout.full, false);
   fitCamera(camera);
 }

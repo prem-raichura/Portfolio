@@ -55,7 +55,8 @@ const start = make("div", "start");
 const headline = make("p");
 headline.append(...unbroken(content.headline));
 start.append(headline, make("p", "", "Scroll"));
-document.body.append(make("h1", "spoken", content.name), start);
+export const nameElement = make("h1", "spoken", content.name);
+document.body.append(nameElement, start);
 export const startElement = start;
 
 export const parts = content.sections.map((section, i) => {
@@ -71,6 +72,7 @@ export const parts = content.sections.map((section, i) => {
     const words = make("div", "spoken");
     words.append(...section.entries.map((entry) => make("p", "", entry.text.join(" "))));
     document.body.append(words);
+    part.spoken = words;
     part.count = section.entries.length - 1;
     part.elements = [];
     return part;

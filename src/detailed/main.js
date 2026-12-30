@@ -9,6 +9,7 @@ import { showPlainPage } from "./plainPage.js";
 import "./detailed.css";
 
 const status = document.querySelector("#status");
+const wantsText = new URLSearchParams(location.search).has("text"); // /detailed?text
 
 async function start() {
   status.replaceChildren(make("p", "waiting", "Loading the portfolio"));
@@ -24,8 +25,12 @@ async function start() {
   status.replaceChildren();
 }
 
-// The 3D page, or calm text where a device can't draw it fast enough
+// The 3D page, or calm text for visitors who asked for it and devices that can't draw it fast enough
 async function show(content) {
+  if (wantsText) {
+    showPlainPage(content, { offerScene: canDraw() });
+    return;
+  }
   if (canDraw()) {
     try {
       setContent(content);
@@ -56,5 +61,7 @@ function showLoadError() {
   );
 }
 
-if (!history.state?.place) track("visit"); // see the end of scene/index.js
+// A turned phone (see scene/index.js) and the way to the text and back are still the same visit.
+const cameFromHere = document.referrer.split("?")[0] === location.origin + location.pathname;
+if (!history.state?.place && !cameFromHere) track("visit");
 start();

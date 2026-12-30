@@ -17,6 +17,27 @@ canvas {
   clip-path: inset(50%);
 }
 
+/* Only the Tab key brings it out. */
+.as-text {
+  position: fixed;
+  z-index: 5;
+  top: 16px;
+  left: 16px;
+  padding: 0.7em 1.2em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.as-text:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.entry:focus,
+.spoken:focus {
+  outline: none;
+}
+
 .start {
   position: fixed;
   z-index: 2;

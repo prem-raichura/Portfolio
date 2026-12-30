@@ -1,4 +1,5 @@
 // Starts the 3D page. main.js loads this once the content is there.
+import { make } from "../entryElement.js";
 import { drawDive, journey, layDive } from "./dive.js";
 import { updateControls } from "./controls.js";
 import { drawWaves, updateHand } from "./hand.js";
@@ -9,6 +10,11 @@ import { parts } from "./parts.js";
 import { fitRoom, opening } from "./room.js";
 import { isNarrow, renderer, tallScreen } from "./stage.js";
 import "./scene.css";
+
+// The first thing the Tab key and a screen reader reach: the same content as one calm page.
+const asText = make("a", "as-text", "Read as text");
+asText.href = "?text";
+document.body.prepend(asText);
 
 function lay() {
   fitRoom();
@@ -55,8 +61,8 @@ addEventListener("resize", () => {
 run(({ t, dt }) => {
   updateHand(dt);
   journey.travel(dt);
-  updateControls();
   drawDive({ t, dt });
+  updateControls();
   drawWaves(renderer, dt);
   drawMenu({ t, dt });
   if (import.meta.env.DEV) window.__ready = true;

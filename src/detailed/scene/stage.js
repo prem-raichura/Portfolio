@@ -1,0 +1,67 @@
+// The picture itself: canvas, camera, and the scene with the glass tree.
+import * as THREE from "three";
+
+export const canvas = document.createElement("canvas");
+canvas.setAttribute("aria-hidden", "true");
+document.body.prepend(canvas);
+
+// Phones hold the page upright, so the tree and all sections are laid out differently there.
+const isNarrow = () => innerWidth < 760;
+export const tallScreen = isNarrow();
+
+// Clear glass reads the picture behind it once per colour. The soft filter reads it eight times,
+// which is only worth it for frosted glass.
+THREE.ShaderChunk.transmission_pars_fragment = THREE.ShaderChunk.transmission_pars_fragment.replace(
+  "return textureBicubic( transmissionSamplerMap, fragCoord.xy, lod );",
+  `if ( lod < 1. ) return textureLod( transmissionSamplerMap, fragCoord.xy, lod );
+    return textureBicubic( transmissionSamplerMap, fragCoord.xy, lod );`
+);
+
+export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.transmissionResolutionScale = 0.6;
+
+export const scene = new THREE.Scene();
+scene.background = new THREE.Color("#ffffff");
+scene.environment = studio();
+
+export const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+
+// Everything in this group throws a shadow on the wall.
+export const casters = new THREE.Group();
+scene.add(casters);
+
+export function fitCanvas() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isNarrow() ? 1.5 : 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+
+// A small photo studio that only the glass sees, so it has lamps and dark corners to reflect
+function studio() {
+  const room = new THREE.Scene();
+  room.background = new THREE.Color("#3a3f3e");
+  const panels = [
+    // colour, brightness, width, height, position
+    ["#ffffff", 7, 5, 7, [-7, 5, 5]],
+    ["#fff4e2", 3, 1.4, 9, [8, 1, 4]],
+    ["#ffffff", 1.6, 14, 3, [0, 9, 1]],
+    ["#20242a", 1, 16, 5, [0, -8, 0]],
+    ["#14181a", 1, 5, 9, [0, 0, 9]],
+    ["#ffffff", 2.2, 1.1, 8, [-3.4, 0, 8.4]],
+    ["#e8f0f2", 1.2, 0.8, 8, [4.2, 0, 8]],
+  ];
+  for (const [colour, brightness, width, height, position] of panels) {
+    const panel = new THREE.Mesh(
+      new THREE.PlaneGeometry(width, height),
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(colour).multiplyScalar(brightness),
+        side: THREE.DoubleSide,
+      })
+    );
+    panel.position.set(...position);
+    panel.lookAt(0, 0, 0);
+    room.add(panel);
+  }
+  return new THREE.PMREMGenerator(renderer).fromScene(room, 0.03).texture;
+}

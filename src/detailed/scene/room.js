@@ -18,8 +18,6 @@ export function fitRoom() {
   placeName(start.distance - WALL_Z - 0.01, camera.aspect);
   restTree(tallScreen ? { scale: 0.66, x: 0, y: 3 } : { scale: 0.8, x: 0.98, y: 2.5 });
 }
-fitRoom();
-addEventListener("resize", fitRoom);
 
 // ---- The opening. The big disc glides over the wall like a lens and leaves the name behind in paint,
 // then the view pulls back to the whole tree. done: 0 at the start, 1 when it is over

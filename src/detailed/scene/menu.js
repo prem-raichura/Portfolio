@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { make } from "../entryElement.js";
 import { journey, view } from "./dive.js";
 import { glass, sizeGlass } from "./glass.js";
+import { layout } from "./layout.js";
 import { inkOn, LIGHT_INK } from "./liquid.js";
 import { isDark } from "./light.js";
 import { clamp, follow, still } from "./motion.js";
@@ -165,7 +166,7 @@ function drawThread(points, radius = 0.8) {
     const length = Math.hypot(bx - ax, by - ay) || 1;
     const nx = (-(by - ay) / length) * radius;
     const ny = ((bx - ax) / length) * radius;
-    const h = innerHeight;
+    const h = layout.height;
     const a = [ax + nx, h - ay - ny, 0];
     const b = [ax - nx, h - ay + ny, 0];
     const c = [bx + nx, h - by - ny, 0];
@@ -211,25 +212,26 @@ let top = 0; // of the first piece on a computer
 let threadX = 0;
 
 export function layMenu() {
-  layerCamera.right = innerWidth;
-  layerCamera.top = innerHeight;
+  layerCamera.right = layout.width;
+  layerCamera.top = layout.height;
+  layerCamera.bottom = layout.height - layout.full;
   layerCamera.updateProjectionMatrix();
   renderer.getDrawingBufferSize(pixels);
   picture?.dispose();
   picture = new THREE.FramebufferTexture(pixels.x, pixels.y);
   page.material.uniforms.picture.value = picture;
   nav.classList.toggle("string", tallScreen);
-  if (tallScreen) gap = (innerWidth - 36) / (items.length - 1);
+  if (tallScreen) gap = (layout.width - 36) / (items.length - 1);
   else {
-    gap = Math.min(56, (innerHeight - 170) / (items.length - 1));
-    top = Math.max(54, (innerHeight - gap * (items.length - 1)) * 0.3);
+    gap = Math.min(56, (layout.height - 170) / (items.length - 1));
+    top = Math.max(54, (layout.height - gap * (items.length - 1)) * 0.3);
   }
-  threadX = innerWidth - 60;
+  threadX = layout.width - 60;
   items.forEach((item, i) => {
     item.roll = still ? 0 : (i % 2 ? 1 : -1) * 0.06;
     item.rollSpeed = 0;
     item.homeX = tallScreen ? 18 + i * gap : threadX;
-    item.homeY = tallScreen ? innerHeight - 54 : top + i * gap + 14;
+    item.homeY = tallScreen ? layout.height - 54 : top + i * gap + 14;
     item.nameWidth = item.name.offsetWidth;
   });
 }
@@ -287,7 +289,7 @@ function hangItem(item, x, y, roll) {
   const [size, more] = tallScreen ? [18, 9] : [Math.min(26, gap * 0.62), Math.min(13, gap * 0.3)];
   const scale = (size + item.current * more + item.grown * 10) / item.span;
   const half = (item.height * scale) / 2;
-  item.group.position.set(x, innerHeight - y, 30);
+  item.group.position.set(x, layout.height - y, 30);
   item.group.scale.setScalar(scale);
   item.group.rotation.set(0, still ? 0.3 : item.yaw, roll);
   item.x = x + Math.sin(roll) * half;
@@ -310,8 +312,8 @@ function hangFromTop(down) {
 }
 
 function hangFromString() {
-  const sag = (x) => innerHeight - 78 + 11 * (1 - ((x / innerWidth) * 2 - 1) ** 2);
-  const string = Array.from({ length: 27 }, (_, i) => (innerWidth * i) / 26);
+  const sag = (x) => layout.height - 78 + 11 * (1 - ((x / layout.width) * 2 - 1) ** 2);
+  const string = Array.from({ length: 27 }, (_, i) => (layout.width * i) / 26);
   drawThread(string.map((x) => [x, sag(x)]));
   items.forEach((item, i) => {
     const x = 18 + i * gap;
@@ -326,8 +328,8 @@ function placeButton(item, named) {
   const { button, name, homeX, homeY, grown, current, nameWidth } = item;
   const width = tallScreen ? Math.max(gap, 36) : 72;
   const height = tallScreen ? 60 : Math.max(44, gap);
-  const left = Math.min(homeX - width / 2, innerWidth - width);
-  const upper = tallScreen ? innerHeight - 84 : homeY - height / 2;
+  const left = Math.min(homeX - width / 2, layout.width - width);
+  const upper = tallScreen ? layout.height - 84 : homeY - height / 2;
   Object.assign(button.style, {
     width: `${width}px`,
     height: `${height}px`,
@@ -336,7 +338,7 @@ function placeButton(item, named) {
   const strength = item === hot || current > 0.5 ? 1 : 0.74;
   name.style.opacity = Math.max(grown, tallScreen ? 0 : named * strength);
   if (tallScreen) {
-    const middle = clamp(item.x, nameWidth / 2 + 8, innerWidth - nameWidth / 2 - 8);
+    const middle = clamp(item.x, nameWidth / 2 + 8, layout.width - nameWidth / 2 - 8);
     name.style.transform = `translate(${(middle - left - nameWidth / 2).toFixed(1)}px,-34px)`;
   } else name.style.transform = `translate(${(homeX - 34 - left - nameWidth).toFixed(1)}px,-50%)`;
 }

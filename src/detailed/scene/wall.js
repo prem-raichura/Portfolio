@@ -2,6 +2,7 @@
 // through the glass tree first (see light.js), so shadows are coloured and the window lies across it.
 import * as THREE from "three";
 import { content } from "../content.js";
+import { layout } from "./layout.js";
 import { scene, tallScreen } from "./stage.js";
 
 export const FONT = "Libre Caslon Display";
@@ -165,6 +166,6 @@ export function placeName(distance, aspect) {
   paintedName.scale.set(width, height, 1);
   paintedName.position.x = -viewWidth * 0.45 + width / 2;
   // On a short phone it stands higher, so the two lines of .start fit between it and the menu.
-  const room = 0.5 - (Math.min(104, innerHeight * 0.138) + 64) / innerHeight;
+  const room = 0.5 - (Math.min(104, layout.height * 0.138) + 64) / layout.height;
   paintedName.position.y = -viewHeight * (tallScreen ? Math.min(0.3, room) : 0.325) + height / 2;
 }

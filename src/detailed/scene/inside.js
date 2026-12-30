@@ -6,6 +6,7 @@ import { centreLiquid, colourLiquid, DARK_INK, eye, inkOn } from "./liquid.js";
 import { clamp, follow, lerp, smooth, still } from "./motion.js";
 import { along, placeOnPath, roomForMenu } from "./parts.js";
 import { pixelAt } from "./words.js";
+import { onCanvas } from "./layout.js";
 import { tallScreen } from "./stage.js";
 
 const SWAY = tallScreen ? 0.3 : 1; // the view follows a hand less on a phone
@@ -80,9 +81,9 @@ function glideOver({ turns }, dt) {
   last.turn.copy(angles);
 }
 
-// The line from the eye through a place on the screen, from -1 to 1
+// The line from the eye through a place in the layout, from -1 to 1
 export function rayFromEye(x, y) {
-  raycaster.setFromCamera(screen.set(x, y), eye);
+  raycaster.setFromCamera(screen.set(x, onCanvas(y)), eye);
   return raycaster.ray;
 }
 

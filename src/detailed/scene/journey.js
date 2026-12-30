@@ -2,10 +2,11 @@
 // glass, and every entry inside it. A press flies straight to an entry, and the menu goes from one piece
 // to another the way scrolling does. Nothing is drawn here; this only knows where the view is.
 import { clamp, follow, smooth, still } from "./motion.js";
+import { layout } from "./layout.js";
 
 const STEP = 0.75; // scrolling this much of the window's height moves to the next stop
 
-const stepLength = () => innerHeight * STEP;
+const stepLength = () => layout.height * STEP;
 
 // parts[i]: { count, hasIndex, isWall }. count: the stops inside a section, after the one in front of it.
 // hasIndex: its first entry lists all others. Scrolling stops only there, the others open by a press.
@@ -74,7 +75,7 @@ export function createJourney(parts) {
       return !hop && !trip && !wish && Math.abs(speed) < 0.004 && Math.abs(scrolledTo() - walk.done) < 0.004;
     },
     get pageHeight() {
-      return last * stepLength() + innerHeight;
+      return last * stepLength() + layout.full;
     },
 
     // Scrolls the page to a place; the view follows.

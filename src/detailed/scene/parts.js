@@ -11,6 +11,7 @@ import { forgetGlass, glass } from "./glass.js";
 import { eye, fitLiquid, inside } from "./liquid.js";
 import { clamp, hash } from "./motion.js";
 import { loadPictures } from "./pictures.js";
+import { layout } from "./layout.js";
 import { camera, renderer, scene, tallScreen } from "./stage.js";
 import { dropShape, leadingStrand } from "./strand.js";
 import { drawPage, fitThreshold, insideView } from "./threshold.js";
@@ -120,7 +121,7 @@ const usualPlace = (i) => ({
 });
 
 // How much of the window's height is free on a phone, between the title and the menu
-const freeHeight = () => (innerHeight - MENU_HEIGHT - 64) / innerHeight;
+const freeHeight = () => (layout.height - MENU_HEIGHT - 64) / layout.height;
 
 // Where entry i stands, and where the eye stops to read it
 function makeStop(part, i) {
@@ -138,10 +139,10 @@ function makeStop(part, i) {
   const element = elements[i];
   story.prepareText?.(entries[i], element, i, { px: pixelAt(stop.distance), w, h, entries });
   // On a phone held sideways 24.8 would be too large.
-  const least = Math.min(24.8, innerHeight / 24);
+  const least = Math.min(24.8, layout.height / 24);
   const fontSize = tallScreen
-    ? 23.5 * clamp(innerWidth / 390, 1, 1.25)
-    : clamp(innerHeight / 30.7, least, 36.5);
+    ? 23.5 * clamp(layout.width / 390, 1, 1.25)
+    : clamp(layout.height / 30.7, least, 36.5);
   Object.assign(stop, { element }, makeSheet(element, { width: w, height: h, distance: stop.distance, fontSize }));
   for (const object of [stop.letters, stop.page]) {
     object.position.copy(stop.at);
@@ -153,7 +154,7 @@ function makeStop(part, i) {
 
 // In a short window texts would reach down into the menu. The view moves them up by this many pixels.
 export const roomForMenu = () =>
-  tallScreen ? Math.max(0, MENU_HEIGHT - (innerHeight * (1 - Math.min(0.8, freeHeight()))) / 2) : 0;
+  tallScreen ? Math.max(0, MENU_HEIGHT - (layout.height * (1 - Math.min(0.8, freeHeight()))) / 2) : 0;
 
 // A soft line through all values: 0 is the first one, 1 the second
 export function along(values, x) {
@@ -292,7 +293,7 @@ export function buildParts() {
     else build(part);
   }
   const { y } = fitThreshold();
-  fitLiquid(camera.aspect, y);
+  fitLiquid(y);
   warmUp();
 }
 

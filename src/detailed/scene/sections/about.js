@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { content, findSection } from "../../content.js";
 import { glass, sizeGlass } from "../glass.js";
 import { isDark, receivers } from "../light.js";
+import { layout } from "../layout.js";
 import { bow, clamp, follow, lerp, smooth, still } from "../motion.js";
 import { casters, scene, tallScreen } from "../stage.js";
 import { pieces, treeRest } from "../tree.js";
@@ -135,20 +136,20 @@ export function layAbout() {
     paint.material.dispose();
     paint.geometry.dispose();
   }
-  const px = (2 * TAN * DISTANCE) / innerHeight;
-  const size = tallScreen ? clamp(innerWidth * 0.068, 23.5, 44) * 1.06 : clamp(innerHeight / 18, 34, 62);
+  const px = (2 * TAN * DISTANCE) / layout.height;
+  const size = tallScreen ? clamp(layout.width * 0.068, 23.5, 44) * 1.06 : clamp(layout.height / 18, 34, 62);
   const pad = Math.round(size * 1.5);
   const look = {
     size,
     pad,
     lineHeight: size * 1.32,
-    most: tallScreen ? innerWidth * 0.87 : Math.min(innerWidth * (innerWidth < 1200 ? 0.57 : 0.62), size * 21.5),
+    most: tallScreen ? layout.width * 0.87 : Math.min(layout.width * (layout.width < 1200 ? 0.57 : 0.62), size * 21.5),
     sharpness: Math.min(2, devicePixelRatio),
   };
   const painted = texts.map((text) => paintParagraph(text, look));
   const tallest = Math.max(...painted.map((p) => p.high));
-  discSize = Math.min(tallest * 0.53, innerWidth * (tallScreen ? 0.36 : 0.098)) * px;
-  const left = HOME.x - (tallScreen ? 0.435 : 0.385) * innerWidth * px;
+  discSize = Math.min(tallest * 0.53, layout.width * (tallScreen ? 0.36 : 0.098)) * px;
+  const left = HOME.x - (tallScreen ? 0.435 : 0.385) * layout.width * px;
   const under = tallScreen ? 2 * discSize + 26 * px : 0; // on phones the disc rests under the words
 
   let y = HOME.y;
@@ -173,12 +174,12 @@ export function layAbout() {
     receivers.add(paint);
     const rest = tallScreen
       ? new THREE.Vector3(
-          left + Math.min(innerWidth * 0.87 * px - discSize, discSize * 1.25),
+          left + Math.min(layout.width * 0.87 * px - discSize, discSize * 1.25),
           y - high / 2 - 18 * px - discSize,
           Z
         )
       : new THREE.Vector3(
-          Math.min(left + wide + discSize * 1.3, HOME.x + innerWidth * 0.405 * px - discSize),
+          Math.min(left + wide + discSize * 1.3, HOME.x + layout.width * 0.405 * px - discSize),
           y - high * 0.12,
           Z
         );

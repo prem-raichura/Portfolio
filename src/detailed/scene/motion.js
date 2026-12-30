@@ -1,4 +1,5 @@
 // The curves everything moves with, the pointer, and the drawing loop.
+import { layout } from "./layout.js";
 
 // Visitors who ask for less motion get a scene that stands still: no swinging, no flights, no waves.
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -31,8 +32,8 @@ export const hash = (n) => {
 // The mouse from -1 to 1, and how far it moved lately
 export const pointer = { x: 0, y: 0, dx: 0, dy: 0, seen: false };
 addEventListener("pointermove", (event) => {
-  const x = (event.clientX / innerWidth) * 2 - 1;
-  const y = 1 - (event.clientY / innerHeight) * 2;
+  const x = (event.clientX / layout.width) * 2 - 1;
+  const y = 1 - (event.clientY / layout.height) * 2;
   if (pointer.seen) {
     pointer.dx += x - pointer.x;
     pointer.dy += y - pointer.y;

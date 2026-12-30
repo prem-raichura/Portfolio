@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { findSection } from "../content.js";
 import { dropGeometry, glass, SHAPES, softOutline } from "./glass.js";
 import { hand } from "./hand.js";
+import { onCanvas } from "./layout.js";
 import { pointer, still } from "./motion.js";
 import { camera, casters, tallScreen } from "./stage.js";
 
@@ -183,7 +184,7 @@ export function swingTree(t, dt, calm) {
     }
     group.getWorldPosition(place).project(camera);
     const near = pointer.seen
-      ? Math.exp(-((place.x - pointer.x) ** 2 + (place.y - pointer.y) ** 2) * 5)
+      ? Math.exp(-((place.x - pointer.x) ** 2 + (place.y - onCanvas(pointer.y)) ** 2) * 5)
       : 0;
     const breeze = Math.sin(t * 0.23 + seed) * 0.5 + Math.sin(t * 0.11 + seed * 1.7) * 0.6;
     joint.yawSpeed +=

@@ -3,12 +3,13 @@
 import { journey } from "./dive.js";
 import { rayFromEye } from "./inside.js";
 import { parts } from "./parts.js";
+import { layout } from "./layout.js";
 import { pressables } from "./words.js";
 
 const isControl = (target) => !!target.closest?.("a, button, nav");
 
 function isBesideEntry({ n, m }, { clientX, clientY }) {
-  const ray = rayFromEye((clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2);
+  const ray = rayFromEye((clientX / layout.width) * 2 - 1, 1 - (clientY / layout.height) * 2);
   return parts[n - 1].live.isBeside(ray, m);
 }
 

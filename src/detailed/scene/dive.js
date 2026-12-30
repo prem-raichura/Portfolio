@@ -9,6 +9,7 @@ import { bow, clamp, ease, lerp, pointer, smooth } from "./motion.js";
 import { buildParts, parts, startElement, whenEntryPressed } from "./parts.js";
 import { drawRoom, opening, start } from "./room.js";
 import { aboutTurn, drawAbout, placeAboutView, readAbout } from "./sections/about.js";
+import { layout } from "./layout.js";
 import { camera, tallScreen } from "./stage.js";
 import { closeDoor, drawInsideView, drawPage, openDoor } from "./threshold.js";
 import { pieces, restingPlaces, treeRest, wireMaterial } from "./tree.js";
@@ -253,8 +254,8 @@ function placeHeadings({ from, to, isCrossing, crossing, open, through }) {
     let inCorner = isHere ? smooth(0.1, 0.8, open) : 0;
     if (isWall) inCorner = 1;
     const [x, y] = besidePiece(part);
-    const left = lerp(x, CORNER[0], inCorner) * innerWidth;
-    const top = lerp(y, CORNER[1], inCorner) * innerHeight;
+    const left = lerp(x, CORNER[0], inCorner) * layout.width;
+    const top = lerp(y, CORNER[1], inCorner) * layout.height;
     const scale = lerp(1, tallScreen ? 0.6 : 0.5, inCorner);
     style.transform = `translate(${left}px,${top}px) scale(${scale})`;
     style.color = n === from && through > 0.5 ? inkOn(k) : "";

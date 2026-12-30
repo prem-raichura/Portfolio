@@ -20,13 +20,15 @@ canvas {
 .start {
   position: fixed;
   z-index: 2;
+  top: calc(var(--layout-height) - var(--below));
   right: 5vw;
-  bottom: 72px;
   left: 5vw;
+  --below: 72px;
   display: flex;
   justify-content: space-between;
   gap: 24px;
   font-size: clamp(17px, 1.45vw, 22px);
+  transform: translateY(-100%);
   pointer-events: none;
 }
 
@@ -345,13 +347,13 @@ canvas {
 /* A phone held sideways */
 @media (max-height: 560px) {
   .start {
-    bottom: 5vh;
+    --below: calc(var(--layout-height) * 0.05);
   }
 }
 
 @media (max-width: 759px), (max-aspect-ratio: 4/5) {
   .start {
-    bottom: min(104px, 13.8vh);
+    --below: min(104px, var(--layout-height) * 0.138);
     gap: 16px;
     font-size: clamp(14px, 4.3vw, 22px);
   }

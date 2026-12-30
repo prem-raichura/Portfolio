@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { COLOURS } from "./glass.js";
 import { isDark } from "./light.js";
 import { hash } from "./motion.js";
-import { scene } from "./stage.js";
+import { fitCamera, scene } from "./stage.js";
 
 export const inside = new THREE.Scene();
 export const eye = new THREE.PerspectiveCamera(30, 1, 0.05, 140);
@@ -133,9 +133,8 @@ function dustGeometry(count) {
 }
 
 // pictureHeight: in real pixels
-export function fitLiquid(aspect, pictureHeight) {
-  eye.aspect = aspect;
-  eye.updateProjectionMatrix();
+export function fitLiquid(pictureHeight) {
+  fitCamera(eye);
   dustSize.value = pictureHeight * 1.9;
 }
 

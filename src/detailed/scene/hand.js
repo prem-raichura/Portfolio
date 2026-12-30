@@ -2,6 +2,7 @@
 // waves, a press drops a ring, and loose glass drifts towards the hand. Links and the menu never move.
 import * as THREE from "three";
 import { clamp, follow, lerp, still } from "./motion.js";
+import { layout, onCanvas } from "./layout.js";
 
 // x, y: where the hand is, from -1 to 1. sx, sy: the same, but following slowly. vx, vy: its speed.
 // on: 0 away, 1 here. press: a press in exactly this frame, as { x, y }
@@ -14,8 +15,8 @@ let kind = "mouse";
 
 function placeHand(clientX, clientY) {
   if (!held && hand.on < 0.05) fresh = true;
-  hand.x = (clientX / innerWidth) * 2 - 1;
-  hand.y = 1 - (clientY / innerHeight) * 2;
+  hand.x = (clientX / layout.width) * 2 - 1;
+  hand.y = 1 - (clientY / layout.height) * 2;
   held = true;
 }
 
@@ -185,13 +186,13 @@ const quadScene = new THREE.Scene().add(quad);
 const quadCamera = new THREE.Camera();
 const pixels = new THREE.Vector2();
 
-const handOnSurface = (target) => target.set(hand.sx, hand.sy).addScalar(1).multiplyScalar(0.5);
+const handOnSurface = (target) => target.set(hand.sx, onCanvas(hand.sy)).addScalar(1).multiplyScalar(0.5);
 
 function fitSurface() {
   const key = `${pixels.x} ${pixels.y}`;
   if (key === sizeKey) return;
   sizeKey = key;
-  const rows = innerWidth < innerHeight ? 230 : 170;
+  const rows = layout.width < layout.height ? 230 : 170;
   const columns = Math.round((rows * pixels.x) / pixels.y);
   const options = { type: THREE.HalfFloatType, depthBuffer: false };
   for (const old of [heights.now, heights.next, picture]) old?.dispose();
@@ -227,9 +228,9 @@ export function drawWaves(renderer, dt) {
     drop.value.set(0, 0, 0);
     if (ring) {
       ring.step += 0.5;
-      const depth = innerWidth < innerHeight ? 0.042 : 0.066;
+      const depth = layout.width < layout.height ? 0.042 : 0.066;
       const now = depth * Math.sin(Math.PI * Math.min(1, ring.step / 6));
-      drop.value.set(ring.x * 0.5 + 0.5, ring.y * 0.5 + 0.5, now);
+      drop.value.set(ring.x * 0.5 + 0.5, onCanvas(ring.y) * 0.5 + 0.5, now);
       if (ring.step >= 6) ring = null;
     }
     waves.uniforms.heights.value = heights.now.texture;

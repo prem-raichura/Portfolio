@@ -1,5 +1,6 @@
 // The picture itself: canvas, camera, and the scene with the glass tree.
 import * as THREE from "three";
+import { layout, measure } from "./layout.js";
 
 export const canvas = document.createElement("canvas");
 canvas.setAttribute("aria-hidden", "true");
@@ -31,10 +32,19 @@ export const casters = new THREE.Group();
 scene.add(casters);
 
 export function fitCanvas() {
+  measure(canvas);
   renderer.setPixelRatio(Math.min(devicePixelRatio, isNarrow() ? 1.5 : 2));
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
+  renderer.setSize(layout.width, layout.full, false);
+  fitCamera(camera);
+}
+
+// The camera sees the layout, and below it the strip that shows when the address bar is away.
+export function fitCamera(anyCamera) {
+  const { width, height, full } = layout;
+  anyCamera.aspect = width / height;
+  if (full > height) anyCamera.setViewOffset(width, height, 0, 0, width, full);
+  else anyCamera.clearViewOffset();
+  anyCamera.updateProjectionMatrix();
 }
 
 // A small photo studio that only the glass sees, so it has lamps and dark corners to reflect

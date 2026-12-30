@@ -3,13 +3,16 @@ import { drawDive, journey, layDive } from "./dive.js";
 import { updateControls } from "./controls.js";
 import { drawWaves, updateHand } from "./hand.js";
 import { drawMenu, layMenu } from "./menu.js";
+import { layout } from "./layout.js";
 import { run } from "./motion.js";
 import { parts } from "./parts.js";
-import { opening } from "./room.js";
+import { fitRoom, opening } from "./room.js";
 import { isNarrow, renderer, tallScreen } from "./stage.js";
 import "./scene.css";
 
 function lay() {
+  fitRoom();
+  document.documentElement.style.setProperty("--layout-height", `${layout.height}px`);
   layDive();
   layMenu();
 }
@@ -25,8 +28,18 @@ if (place) {
 }
 journey.arrive();
 
-// Phones hide and show their address bar while scrolling. That is no reason to build everything again.
-let size = [innerWidth, innerHeight];
+// Another size needs another layout, but not when a phone only hides or shows its address bar.
+const isPhone = matchMedia("(pointer: coarse)").matches;
+let timer;
+
+function layAgain() {
+  const { height } = layout;
+  const scrolled = scrollY;
+  lay();
+  scrollTo(0, (scrolled * layout.height) / height);
+  journey.arrive();
+}
+
 addEventListener("resize", () => {
   // A phone that is turned gets the other layout. main.js does not count this as another visit.
   if (isNarrow() !== tallScreen) {
@@ -34,13 +47,9 @@ addEventListener("resize", () => {
     location.reload();
     return;
   }
-  const [width, height] = size;
-  if (innerWidth === width && Math.abs(innerHeight - height) <= 140) return;
-  const scrolled = (scrollY * innerHeight) / height;
-  size = [innerWidth, innerHeight];
-  lay();
-  scrollTo(0, scrolled);
-  journey.arrive();
+  if (isPhone && innerWidth === layout.width && Math.abs(innerHeight - layout.height) <= 140) return;
+  clearTimeout(timer);
+  timer = setTimeout(layAgain, 120);
 });
 
 run(({ t, dt }) => {

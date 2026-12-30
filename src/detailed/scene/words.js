@@ -6,13 +6,14 @@ import { CSS3DObject, CSS3DRenderer } from "three/examples/jsm/renderers/CSS3DRe
 import { eye, seconds } from "./liquid.js";
 import { hash } from "./motion.js";
 import { make } from "../entryElement.js";
+import { layout } from "./layout.js";
 import { renderer } from "./stage.js";
 import { insideView } from "./threshold.js";
 
 const TAN = Math.tan(Math.PI / 12);
 
 // The size of one page pixel on a sheet that is this far away
-export const pixelAt = (distance) => (2 * TAN * distance) / innerHeight;
+export const pixelAt = (distance) => (2 * TAN * distance) / layout.height;
 
 const pageRenderer = new CSS3DRenderer();
 pageRenderer.domElement.className = "sheets";
@@ -20,8 +21,21 @@ const sheetScene = new THREE.Scene();
 const measuring = make("div", "measuring"); // outside the screen, where text is laid out
 document.body.append(pageRenderer.domElement, measuring);
 
-export const fitSheets = () => pageRenderer.setSize(innerWidth, innerHeight);
-export const drawSheets = () => pageRenderer.render(sheetScene, eye);
+export const fitSheets = () => pageRenderer.setSize(layout.width, layout.height);
+
+// The page text only needs the layout, not the strip below it.
+export function drawSheets() {
+  const { view } = eye;
+  const isLonger = view?.enabled;
+  if (isLonger) {
+    view.enabled = false;
+    eye.updateProjectionMatrix();
+  }
+  pageRenderer.render(sheetScene, eye);
+  if (!isLonger) return;
+  view.enabled = true;
+  eye.updateProjectionMatrix();
+}
 
 export function hideSheets() {
   for (const sheet of sheetScene.children) sheet.visible = false;

@@ -2,8 +2,9 @@
 // it shows every record with every field, with or without a star in the admin, and in the
 // admin's order. Missing fields become empty values, so a half-filled record can't break the page.
 //
-// A section is { id, title, entries }. An entry is { title, meta, who, text, stack, links, pictures }:
-// text is a list of lines, stack a list of words, a link is { label, href }, a picture is { url, alt }.
+// A section is { id, title, entries }. An entry is { title, meta, who, text, stack, links, pictures, record? }:
+// text is a list of lines, stack a list of words, a link is { label, href, event?, record? }, a picture
+// is { url, alt }. event and record count a click in the PortOS analytics, as on the front page.
 // Pictures appear only in Certificates and in the gallery.
 
 const PROFILE_LABELS = { orcid: "ORCID", github: "GitHub", scholar: "Google Scholar", linkedin: "LinkedIn" };
@@ -16,6 +17,7 @@ const KINDS = {
   models: "Machine learning model",
   project: "Project",
 };
+const EVENTS = { github: "github-click", live: "live-demo-click", demo: "live-demo-click", resume: "resume-download" };
 const STATUSES = { underreview: "Under review" };
 
 // PortOS keeps photos of a talk together with the certificate for it. Until the admin can tell them
@@ -90,6 +92,7 @@ function toWork(record, profile) {
   const kind = isPaper ? "" : (KINDS[record.type] ?? capitalise(text(record.type)));
   const status = STATUSES[record.status] ?? capitalise(text(record.status));
   const publisher = text(record.publisher);
+  const counted = { slug: record.slug, title: record.title };
   return entry({
     title: text(record.title),
     meta: isPaper
@@ -98,7 +101,11 @@ function toWork(record, profile) {
     who: authors(record, profile),
     text: lines(record.description),
     stack: words(record.techStack),
-    links: toLinks(record.links, isPaper ? PAPER_LINK_LABELS : LINK_LABELS),
+    links: toLinks(record.links, isPaper ? PAPER_LINK_LABELS : LINK_LABELS).map((link) => ({
+      ...link,
+      record: counted,
+    })),
+    record: counted,
   });
 }
 
@@ -143,7 +150,7 @@ function toContact(profile) {
   const { email, ...others } = profile.links ?? {};
   const address = text(email).replace(/^mailto:/i, "");
   const links = [
-    ...(address ? [{ label: address, href: `mailto:${address}` }] : []),
+    ...(address ? [{ label: address, href: `mailto:${address}`, event: "email-click" }] : []),
     ...toLinks(others, PROFILE_LABELS),
     ...toLinks({ resume: profile.resume }),
   ];
@@ -161,7 +168,7 @@ function toPictures(images, title) {
 function toLinks(links, labels = LINK_LABELS) {
   const seen = new Set();
   return Object.entries(links ?? {})
-    .map(([name, href]) => ({ label: labels[name] ?? capitalise(name), href: text(href) }))
+    .map(([name, href]) => ({ label: labels[name] ?? capitalise(name), href: text(href), event: EVENTS[name] }))
     .filter(({ href }) => /^https?:/i.test(href) && !seen.has(href) && seen.add(href));
 }
 

@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), localApi()],
+    // Two pages: the front page, and the detailed portfolio at /detailed.
+    build: { rollupOptions: { input: ["index.html", "detailed.html"] } },
     test: { include: ["tests/**/*.test.js"] },
   };
 });

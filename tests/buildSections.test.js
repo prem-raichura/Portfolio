@@ -69,6 +69,21 @@ describe("buildSections", () => {
     });
   });
 
+  it("counts clicks on a project, its links and the ways to get in touch", () => {
+    const links = { github: "https://github.com/me/a", live: "https://a.example", other: "https://a.example/r.pdf" };
+    const profile = { resume: "https://x.example/r.pdf", links: { email: "me@example.com" } };
+    const portfolio = { profile, projects: [{ slug: "a", title: "A", type: "app", links }] };
+    const [project] = section(portfolio, "projects");
+    const record = { slug: "a", title: "A" };
+    expect(project.record).toEqual(record);
+    expect(project.links.map((l) => [l.event, l.record])).toEqual([
+      ["github-click", record],
+      ["live-demo-click", record],
+      [undefined, record],
+    ]);
+    expect(section(portfolio, "contact")[0].links.map((l) => l.event)).toEqual(["email-click", "resume-download"]);
+  });
+
   it("lists the authors only when the text doesn't name them already", () => {
     const profile = { name: "Me" };
     const who = (record) => section({ profile, projects: [{ title: "T", type: "app", ...record }] }, "projects")[0].who;
@@ -104,11 +119,11 @@ describe("buildSections", () => {
       resume: "https://x.example/resume.pdf",
       links: { scholar: "https://s.example", email: "mailto:me@example.com", blog: "https://b.example", bad: "javascript:alert(1)", again: "https://b.example" },
     };
-    expect(section({ profile }, "contact")[0].links).toEqual([
-      { label: "me@example.com", href: "mailto:me@example.com" },
-      { label: "Google Scholar", href: "https://s.example" },
-      { label: "Blog", href: "https://b.example" },
-      { label: "Resume", href: "https://x.example/resume.pdf" },
+    expect(section({ profile }, "contact")[0].links.map(({ label, href }) => [label, href])).toEqual([
+      ["me@example.com", "mailto:me@example.com"],
+      ["Google Scholar", "https://s.example"],
+      ["Blog", "https://b.example"],
+      ["Resume", "https://x.example/resume.pdf"],
     ]);
   });
 });

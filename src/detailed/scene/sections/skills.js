@@ -62,6 +62,9 @@ function placesOfNames({ element, w }) {
 export const drifting = { drops: false, pieces: true };
 
 export function furnish(part) {
+  // On a phone the tubes hang right below the title, and would show it a second time.
+  if (tallScreen) for (const { letters } of part.stops) letters.children[0].visible = false;
+
   const geometry = tubeGeometry();
   const threadGeometry = new THREE.CylinderGeometry(1, 1, 1, 8).translate(0, -0.5, 0);
   const onSheet = (stop, x, y) => new THREE.Vector3(x, y, BACK).applyQuaternion(stop.turn).add(stop.at);

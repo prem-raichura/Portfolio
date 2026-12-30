@@ -284,7 +284,7 @@ function swing(t, dt) {
 }
 
 function hangItem(item, x, y, roll) {
-  const [size, more] = tallScreen ? [18, 9] : [26, 13];
+  const [size, more] = tallScreen ? [18, 9] : [Math.min(26, gap * 0.62), Math.min(13, gap * 0.3)];
   const scale = (size + item.current * more + item.grown * 10) / item.span;
   const half = (item.height * scale) / 2;
   item.group.position.set(x, innerHeight - y, 30);

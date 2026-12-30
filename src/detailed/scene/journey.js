@@ -152,6 +152,11 @@ export function createJourney(parts) {
       return place.n === indexPart + 1 && place.m > 0 && !trip ? place : null;
     },
 
+    // The stop the view is at, or the next one to it
+    nearest() {
+      return placeAt(Math.round(walk.done));
+    },
+
     // The Home key pressed while an entry is open
     goHomeSoon() {
       if (opened) goHome = true;

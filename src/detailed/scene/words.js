@@ -267,6 +267,9 @@ function lettersInSpace({ geometry, map }) {
   return { group, uniforms };
 }
 
+const holdsItsText = (button) =>
+  button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight;
+
 // Lays an element out on a sheet of this size and distance, as large as it fits, and cuts its letters.
 // fontSize: the largest that long texts get; short ones may be larger
 export function makeSheet(element, { width, height, distance, fontSize }) {
@@ -274,14 +277,18 @@ export function makeSheet(element, { width, height, distance, fontSize }) {
   const pageWidth = width / px;
   const pageHeight = height / px;
   measuring.append(element);
+  // The second line takes back what the renderer has set, for a text that was laid out before.
   Object.assign(element.style, { opacity: 1, width: `${pageWidth}px`, height: "auto", color: "" });
+  Object.assign(element.style, { display: "", position: "", transform: "" });
   const { length } = element.textContent;
   let size = fontSize;
   if (length < 130) size *= 1.4;
   else if (length < 230) size *= 1.18;
   for (; size > 11; size -= 0.5) {
     element.style.fontSize = `${size}px`;
-    const fits = [...element.children].every((child) => child.scrollWidth <= pageWidth + 1);
+    const fits =
+      [...element.children].every((child) => child.scrollWidth <= pageWidth + 1) &&
+      [...element.querySelectorAll(".index button")].every(holdsItsText);
     if (fits && element.scrollHeight <= pageHeight) break;
   }
   element.style.height = `${pageHeight}px`;

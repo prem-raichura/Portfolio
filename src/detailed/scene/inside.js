@@ -4,7 +4,8 @@ import { sizeGlass } from "./glass.js";
 import { floatLoose, hand, reach } from "./hand.js";
 import { centreLiquid, colourLiquid, DARK_INK, eye, inkOn } from "./liquid.js";
 import { clamp, follow, lerp, smooth, still } from "./motion.js";
-import { along, placeOnPath } from "./parts.js";
+import { along, placeOnPath, roomForMenu } from "./parts.js";
+import { pixelAt } from "./words.js";
 import { tallScreen } from "./stage.js";
 
 const SWAY = tallScreen ? 0.3 : 1; // the view follows a hand less on a phone
@@ -46,6 +47,7 @@ function moveEye(part, x, { t, dt, out, journey, hop }) {
   right.set(1, 0, 0).applyQuaternion(eye.quaternion);
   eye.position.addScaledVector(right, handX * 0.13 * SWAY + Math.sin(t * 0.23) * 0.02 * alive);
   eye.position.y += handY * 0.1 + Math.sin(t * 0.37) * 0.018 * alive;
+  eye.translateY(-roomForMenu() * pixelAt(stops[0].distance));
   eye.translateZ(out * 5);
   eye.fov = 30 + clamp(Math.abs(speed) * 1.5) * 5;
   live.moveEye?.(x - 1, eye, out, hop);

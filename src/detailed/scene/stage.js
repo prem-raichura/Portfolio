@@ -5,8 +5,8 @@ export const canvas = document.createElement("canvas");
 canvas.setAttribute("aria-hidden", "true");
 document.body.prepend(canvas);
 
-// Phones hold the page upright, so the tree and all sections are laid out differently there.
-const isNarrow = () => innerWidth < 760;
+// Phones and upright tablets get a layout of their own. scene.css uses the same limits.
+export const isNarrow = () => matchMedia("(max-width: 759px), (max-aspect-ratio: 4/5)").matches;
 export const tallScreen = isNarrow();
 
 // Clear glass reads the picture behind it once per colour. The soft filter reads it eight times,

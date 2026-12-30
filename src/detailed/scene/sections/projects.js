@@ -12,8 +12,12 @@ import { tallScreen } from "../stage.js";
 const DOWN = Math.PI / 2;
 // Metres: a stone with its name, the same stone opened, and the space each one takes on the water
 const STONE = tallScreen ? [1.5, 0.76] : [2.3, 1.5];
-const SHEET = tallScreen ? [1.12, 1.98] : [2.3, 1.78];
+const SHEET = tallScreen ? [1.14, 2.04] : [2.3, 1.78];
 const CELL = tallScreen ? [1.62, 0.88] : [2.54, 1.76];
+
+// An open stone leans towards the eye. A long one has to rise further, or its lower end is under water.
+const RISE = tallScreen ? 0.26 : 0;
+const CORNER = tallScreen ? 0.24 : 0.4; // how round it is
 
 const columnsFor = (count) => (tallScreen ? 2 : Math.max(3, Math.round(Math.sqrt(count * 1.7))));
 const random = (n) => {
@@ -66,13 +70,13 @@ export function place(entry, i, entries) {
   }
   const [x, z] = placeOfStone(i - 1, count);
   return {
-    at: new THREE.Vector3(x, 0.35, z),
+    at: new THREE.Vector3(x, 0.35 + RISE, z),
     yaw: 0,
     pitch: -DOWN + 0.26,
     w: tallScreen ? 0.94 : 1.9,
     h: tallScreen ? 1.86 : 1.57,
     fillWidth: tallScreen ? 0.84 : 0.68,
-    fillHeight: 0.86,
+    fillHeight: tallScreen ? 0.8 : 0.86,
   };
 }
 
@@ -207,8 +211,8 @@ function stoneGeometry() {
   const b = SHEET[1] / 2 - 0.05;
   for (let i = 0; i <= 120; i++) {
     const angle = (i / 120) * Math.PI * 2;
-    const x = a * Math.sign(Math.cos(angle)) * Math.abs(Math.cos(angle)) ** 0.4;
-    const y = b * Math.sign(Math.sin(angle)) * Math.abs(Math.sin(angle)) ** 0.4;
+    const x = a * Math.sign(Math.cos(angle)) * Math.abs(Math.cos(angle)) ** CORNER;
+    const y = b * Math.sign(Math.sin(angle)) * Math.abs(Math.sin(angle)) ** CORNER;
     if (i) outline.lineTo(x, y);
     else outline.moveTo(x, y);
   }
@@ -311,7 +315,7 @@ export function furnish(part) {
       sheet.setFromNormalAndCoplanarPoint(face, at);
       if (!ray.intersectPlane(sheet, point)) return true;
       point.sub(at).applyQuaternion(turn.copy(stopTurn).invert());
-      return Math.abs(point.x) > SHEET[0] / 2 + 0.03 || Math.abs(point.y) > SHEET[1] / 2 + 0.03;
+      return Math.abs(point.x) > SHEET[0] / 2 || Math.abs(point.y) > SHEET[1] / 2;
     },
 
     update(at, { t, dt, busy, hop }) {
@@ -353,7 +357,7 @@ export function furnish(part) {
         mesh.scale.set(wide, 1, deep);
         sizes[i].set((SHEET[0] / 2) * wide, (SHEET[1] / 2) * deep);
         const bob = Math.sin(t * 0.7 + i * 2) * 0.012 * alive;
-        group.position.set(stop.at.x, 0.03 + stone.lifted * 0.12 + open * 0.06 + bob, stop.at.z);
+        group.position.set(stop.at.x, 0.03 + stone.lifted * 0.12 + open * (0.06 + RISE) + bob, stop.at.z);
         group.rotateX(Math.sin(t * 0.6 + i) * 0.012 * alive * (1 - open));
         group.rotateZ(Math.cos(t * 0.5 + i * 1.4) * 0.01 * alive * (1 - open));
 

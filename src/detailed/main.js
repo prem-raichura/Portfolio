@@ -54,5 +54,5 @@ function showLoadError() {
   );
 }
 
-track("visit");
+if (!history.state?.place) track("visit"); // see the end of scene/index.js
 start();

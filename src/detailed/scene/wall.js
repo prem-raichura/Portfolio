@@ -164,5 +164,7 @@ export function placeName(distance, aspect) {
   const height = width * nameRatio;
   paintedName.scale.set(width, height, 1);
   paintedName.position.x = -viewWidth * 0.45 + width / 2;
-  paintedName.position.y = -viewHeight * (tallScreen ? 0.3 : 0.325) + height / 2;
+  // On a short phone it stands higher, so the two lines of .start fit between it and the menu.
+  const room = 0.5 - (Math.min(104, innerHeight * 0.138) + 64) / innerHeight;
+  paintedName.position.y = -viewHeight * (tallScreen ? Math.min(0.3, room) : 0.325) + height / 2;
 }

@@ -6,7 +6,7 @@ import { isDark } from "../light.js";
 import { smooth, still } from "../motion.js";
 import { tallScreen } from "../stage.js";
 
-const SIZE = tallScreen ? { w: 0.97, h: 1.84, fillWidth: 0.84 } : { w: 2, h: 1.52 };
+const SIZE = tallScreen ? { w: 0.97, h: 1.84, fillWidth: 0.84, fillHeight: 0.78 } : { w: 2, h: 1.52 };
 
 export const place = () => ({ ...SIZE });
 
@@ -75,7 +75,7 @@ const fragmentShader = (width, height) => `
 
 export function furnish(part) {
   const width = SIZE.w + (tallScreen ? 0.12 : 0.22);
-  const height = SIZE.h + (tallScreen ? 0.1 : 0.22);
+  const height = SIZE.h + (tallScreen ? 0.2 : 0.22);
   const geometry = new THREE.PlaneGeometry(width, height);
   const white = { value: new THREE.Color() };
   const day = new THREE.Color("#fff4f8");

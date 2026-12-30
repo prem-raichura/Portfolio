@@ -39,6 +39,7 @@ const PIECES = {
   gallery: 8,
 };
 const TAN = Math.tan(Math.PI / 12);
+const MENU_HEIGHT = 84; // pixels at the bottom of a phone
 const SHEET = tallScreen ? { w: 1.02, h: 1.99, fillWidth: 0.88 } : { w: 2.05, h: 1.52, fillWidth: 0.68 };
 
 await Promise.all([document.fonts.ready, loadPictures()]);
@@ -118,10 +119,14 @@ const usualPlace = (i) => ({
   pitch: Math.sin(i * 1.1) * 0.07,
 });
 
+// How much of the window's height is free on a phone, between the title and the menu
+const freeHeight = () => (innerHeight - MENU_HEIGHT - 64) / innerHeight;
+
 // Where entry i stands, and where the eye stops to read it
 function makeStop(part, i) {
   const { story, entries, elements } = part;
   const stop = { fillHeight: 0.8, ...SHEET, ...usualPlace(i), ...story.place(entries[i], i, entries) };
+  if (tallScreen) stop.fillHeight = Math.min(stop.fillHeight, freeHeight());
   const { w, h, fillWidth, fillHeight } = stop;
   stop.distance = Math.max(h / (fillHeight * 2 * TAN), w / (fillWidth * 2 * TAN * camera.aspect));
   stop.turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(stop.pitch, stop.yaw, 0, "YXZ"));
@@ -132,7 +137,11 @@ function makeStop(part, i) {
 
   const element = elements[i];
   story.prepareText?.(entries[i], element, i, { px: pixelAt(stop.distance), w, h, entries });
-  const fontSize = tallScreen ? 23.5 : clamp(innerHeight / 30.7, 24.8, 36.5);
+  // On a phone held sideways 24.8 would be too large.
+  const least = Math.min(24.8, innerHeight / 24);
+  const fontSize = tallScreen
+    ? 23.5 * clamp(innerWidth / 390, 1, 1.25)
+    : clamp(innerHeight / 30.7, least, 36.5);
   Object.assign(stop, { element }, makeSheet(element, { width: w, height: h, distance: stop.distance, fontSize }));
   for (const object of [stop.letters, stop.page]) {
     object.position.copy(stop.at);
@@ -141,6 +150,10 @@ function makeStop(part, i) {
   part.space.add(stop.letters);
   return stop;
 }
+
+// In a short window texts would reach down into the menu. The view moves them up by this many pixels.
+export const roomForMenu = () =>
+  tallScreen ? Math.max(0, MENU_HEIGHT - (innerHeight * (1 - Math.min(0.8, freeHeight()))) / 2) : 0;
 
 // A soft line through all values: 0 is the first one, 1 the second
 export function along(values, x) {

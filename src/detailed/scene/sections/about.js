@@ -136,13 +136,13 @@ export function layAbout() {
     paint.geometry.dispose();
   }
   const px = (2 * TAN * DISTANCE) / innerHeight;
-  const size = tallScreen ? clamp(innerWidth * 0.068, 23.5, 30) * 1.06 : clamp(innerHeight / 18, 34, 62);
+  const size = tallScreen ? clamp(innerWidth * 0.068, 23.5, 44) * 1.06 : clamp(innerHeight / 18, 34, 62);
   const pad = Math.round(size * 1.5);
   const look = {
     size,
     pad,
     lineHeight: size * 1.32,
-    most: tallScreen ? innerWidth * 0.87 : Math.min(innerWidth * 0.62, size * 21.5),
+    most: tallScreen ? innerWidth * 0.87 : Math.min(innerWidth * (innerWidth < 1200 ? 0.57 : 0.62), size * 21.5),
     sharpness: Math.min(2, devicePixelRatio),
   };
   const painted = texts.map((text) => paintParagraph(text, look));

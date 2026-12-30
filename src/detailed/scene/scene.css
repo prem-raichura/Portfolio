@@ -207,7 +207,7 @@ canvas {
   white-space: nowrap;
 }
 
-@media (min-width: 760px) {
+@media (min-width: 760px) and (min-aspect-ratio: 4/5) {
   .entry.chime {
     display: grid;
     grid-template-columns: 42% 1fr;
@@ -342,9 +342,18 @@ canvas {
   text-underline-offset: 0.3em;
 }
 
-@media (max-width: 759px) {
+/* A phone held sideways */
+@media (max-height: 560px) {
   .start {
-    bottom: 104px;
+    bottom: 5vh;
+  }
+}
+
+@media (max-width: 759px), (max-aspect-ratio: 4/5) {
+  .start {
+    bottom: min(104px, 13.8vh);
+    gap: 16px;
+    font-size: clamp(14px, 4.3vw, 22px);
   }
 
   .entry h3 {

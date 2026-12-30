@@ -3,6 +3,7 @@ import "@fontsource/libre-caslon-text/latin.css";
 import { fetchPortfolio, track } from "../services/portfolioApi.js";
 import { buildSections } from "./buildSections.js";
 import { setContent } from "./content.js";
+import { startDownloads } from "./downloads.js";
 import { make } from "./entryElement.js";
 import { showPlainPage } from "./plainPage.js";
 import "./detailed.css";
@@ -28,6 +29,7 @@ async function show(content) {
   if (canDraw()) {
     try {
       setContent(content);
+      startDownloads(content);
       await import("./scene/index.js");
       return;
     } catch (error) {

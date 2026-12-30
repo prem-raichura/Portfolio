@@ -2,6 +2,7 @@
 // words behind in paint; the portrait lies in the disc beside the first paragraph.
 import * as THREE from "three";
 import { content, findSection } from "../../content.js";
+import { loadPortrait } from "../../downloads.js";
 import { glass, sizeGlass } from "../glass.js";
 import { isDark, receivers } from "../light.js";
 import { layout } from "../layout.js";
@@ -35,7 +36,7 @@ disc.add(discMesh);
 disc.visible = false;
 casters.add(disc);
 
-const portrait = await loadPortrait(content.portrait);
+const portrait = await makePortrait(content.portrait);
 if (portrait) {
   portrait.position.z = 0.162;
   portrait.renderOrder = 4;
@@ -43,13 +44,10 @@ if (portrait) {
   receivers.add(portrait);
 }
 
-async function loadPortrait(url) {
+async function makePortrait(url) {
   if (!url) return null;
   try {
-    const loader = new THREE.TextureLoader().setCrossOrigin("anonymous");
-    const { image } = await loader.loadAsync(
-      url.replace("/image/upload/", "/image/upload/w_900,q_auto,f_auto/")
-    );
+    const image = await loadPortrait(url);
     return new THREE.Mesh(
       new THREE.CircleGeometry(DISC_FACE, 96),
       new THREE.MeshBasicMaterial({ map: paintTexture(squarePhoto(image)), transparent: true })

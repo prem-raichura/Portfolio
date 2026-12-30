@@ -126,5 +126,5 @@ export const CLOSING = {
   button: "Explore My Full Portfolio",
   comingSoon: "Coming soon",
   // Address of the detailed portfolio. While it is empty, a click shows the text above.
-  fullPortfolioUrl: "",
+  fullPortfolioUrl: "/detailed",
 };

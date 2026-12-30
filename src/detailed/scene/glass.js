@@ -117,33 +117,37 @@ export function dropGeometry(points, radius, height, rings = 30) {
   const position = [];
   const index = [];
 
+  // Runs millions of times while the page starts, so it compares squares and takes one root at the end.
   const toEdge = (x, y) => {
-    let nearest = 9;
+    let nearest = 81;
     for (let i = 0; i < n; i++) {
       const a = points[i];
       const b = points[(i + 1) % n];
       const ux = b.x - a.x;
       const uy = b.y - a.y;
       const k = clamp(((x - a.x) * ux + (y - a.y) * uy) / (ux * ux + uy * uy));
-      nearest = Math.min(nearest, Math.hypot(x - a.x - ux * k, y - a.y - uy * k));
+      const dx = x - a.x - ux * k;
+      const dy = y - a.y - uy * k;
+      nearest = Math.min(nearest, dx * dx + dy * dy);
     }
-    return nearest;
+    return Math.sqrt(nearest);
   };
   const swell = (distance) => {
     const k = 1 - Math.min(1, distance / radius);
     return height * Math.pow(1 - Math.pow(k, 2.3), 1 / 2.3);
   };
 
-  for (const face of [1, -1]) {
-    for (let ring = 0; ring < rings; ring++) {
-      const out = 1 - (1 - ring / rings) ** 2;
-      for (const p of points) {
-        const x = middle.x + (p.x - middle.x) * out;
-        const y = middle.y + (p.y - middle.y) * out;
-        position.push(x, y, face * swell(toEdge(x, y)));
-      }
+  for (let ring = 0; ring < rings; ring++) {
+    const out = 1 - (1 - ring / rings) ** 2;
+    for (const p of points) {
+      const x = middle.x + (p.x - middle.x) * out;
+      const y = middle.y + (p.y - middle.y) * out;
+      position.push(x, y, swell(toEdge(x, y)));
     }
   }
+  // The back is the front, mirrored.
+  const front = position.length;
+  for (let i = 0; i < front; i += 3) position.push(position[i], position[i + 1], -position[i + 2]);
   const rim = position.length / 3;
   for (const p of points) position.push(p.x, p.y, 0);
 

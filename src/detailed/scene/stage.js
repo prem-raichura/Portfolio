@@ -19,6 +19,8 @@ THREE.ShaderChunk.transmission_pars_fragment = THREE.ShaderChunk.transmission_pa
 );
 
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+// Asking for shader errors makes the page wait for the graphics card, so only while developing.
+renderer.debug.checkShaderErrors = import.meta.env.DEV;
 renderer.transmissionResolutionScale = 0.6;
 
 export const scene = new THREE.Scene();

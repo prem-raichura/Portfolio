@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import { buildSections } from "../src/detailed/buildSections.js";
+
+const build = (portfolio) => buildSections({ portfolio });
+const section = (portfolio, id) => build(portfolio).sections.find((s) => s.id === id)?.entries;
+
+describe("buildSections", () => {
+  it.each([undefined, null, {}, { portfolio: {} }, { portfolio: { profile: null, projects: null, certificates: [null] } }])(
+    "shows no sections when PortOS sends %j",
+    (payload) => {
+      expect(buildSections(payload)).toEqual({ name: "", headline: "", portrait: "", sections: [] });
+    }
+  );
+
+  it("shows every record, with or without a star, in the admin's order", () => {
+    const projects = [
+      { title: "C", type: "webapp", featured: false },
+      { title: "A", type: "app", featured: true },
+      { title: "Paper", type: "research" },
+      { title: "B", type: "website" },
+    ];
+    expect(section({ projects }, "projects").map((e) => e.title)).toEqual(["C", "A", "B"]);
+    expect(section({ projects }, "research").map((e) => e.title)).toEqual(["Paper"]);
+  });
+
+  it("keeps the sections in a fixed order", () => {
+    const portfolio = {
+      profile: { bio: "Hi.", skills: [{ category: "Languages", items: ["Python"] }], links: { github: "https://github.com/me" } },
+      projects: [{ title: "P", type: "app" }, { title: "R", type: "research" }],
+      experience: [{ role: "J" }],
+      certificates: [{ title: "C", type: "certificate" }, { title: "W", type: "award" }],
+      gallery: ["https://img.example/1.jpg"],
+    };
+    expect(build(portfolio).sections.map((s) => s.id)).toEqual([
+      "about", "experience", "research", "projects", "awards", "certificates", "skills", "gallery", "contact",
+    ]);
+  });
+
+  it("writes a job with its dates, place and links", () => {
+    const experience = [
+      {
+        role: "Intern", company: "X", location: "Surat", mode: "onsite", description: "One.\r\n\r\nTwo.",
+        startDate: "2025-12-29T12:00:00.000Z", endDate: "2026-04-20T12:00:00.000Z", links: { other: "https://x.example/r.pdf" },
+      },
+      { role: "Member", startDate: "2025-08-01T12:00:00.000Z", endDate: null, isCurrent: true },
+      { role: "No dates", startDate: "soon" },
+    ];
+    const [intern, member, undated] = section({ experience }, "experience");
+    expect(intern).toMatchObject({
+      title: "Intern", meta: "X", who: "December 2025 to April 2026, Surat, Onsite", text: ["One.", "Two."],
+      links: [{ label: "Report", href: "https://x.example/r.pdf" }],
+    });
+    expect(member.who).toBe("August 2025 to now");
+    expect(undated.who).toBe("");
+  });
+
+  it("writes kind and status in words, and names papers by publisher first", () => {
+    const projects = [
+      { title: "App", type: "models", status: "completed", date: "2026-02-01T00:00:00Z", techStack: ["Python", "", null] },
+      { title: "Paper", type: "research", status: "underreview", publisher: "IEEE", links: { live: "https://p.example" } },
+      { title: "New kind", type: "game", status: "" },
+    ];
+    const [app, game] = section({ projects }, "projects");
+    expect(app).toMatchObject({ meta: "Machine learning model, Completed, February 2026", stack: ["Python"] });
+    expect(game.meta).toBe("Game");
+    expect(section({ projects }, "research")[0]).toMatchObject({
+      meta: "IEEE, Under review",
+      links: [{ label: "Read the paper", href: "https://p.example" }],
+    });
+  });
+
+  it("lists the authors only when the text doesn't name them already", () => {
+    const profile = { name: "Me" };
+    const who = (record) => section({ profile, projects: [{ title: "T", type: "app", ...record }] }, "projects")[0].who;
+    expect(who({ authors: ["Me", "Ann"], description: "Built with Ann." })).toBe("");
+    expect(who({ authors: ["Me", "Ann", "Bo"], description: "Built with Ann." })).toBe("Me, Ann, Bo");
+    expect(who({ authors: ["Me"] })).toBe("Me");
+    expect(who({})).toBe("");
+  });
+
+  it("shows pictures only with certificates, and leaves out photos of a talk", () => {
+    const images = ["https://img.example/real.png", { url: "https://img.example/cahqpm9gsbmqpxhpc14r.jpg" }, "javascript:x"];
+    const certificates = [
+      { title: "Course", type: "certificate", images },
+      { title: "Prize", type: "award", images },
+    ];
+    expect(section({ certificates }, "certificates")[0].pictures).toEqual([
+      { url: "https://img.example/real.png", alt: "Course" },
+    ]);
+    expect(section({ certificates }, "awards")[0].pictures).toEqual([]);
+  });
+
+  it("hides the gallery until PortOS has pictures for it", () => {
+    expect(section({ gallery: [] }, "gallery")).toBeUndefined();
+    const gallery = [{ url: "https://img.example/1.jpg", title: "On stage" }, "https://img.example/2.jpg"];
+    expect(section({ gallery }, "gallery").map((e) => [e.title, e.pictures[0].url])).toEqual([
+      ["On stage", "https://img.example/1.jpg"],
+      ["Picture 2", "https://img.example/2.jpg"],
+    ]);
+  });
+
+  it("lists every way to get in touch, the address first, and only safe links", () => {
+    const profile = {
+      resume: "https://x.example/resume.pdf",
+      links: { scholar: "https://s.example", email: "mailto:me@example.com", blog: "https://b.example", bad: "javascript:alert(1)", again: "https://b.example" },
+    };
+    expect(section({ profile }, "contact")[0].links).toEqual([
+      { label: "me@example.com", href: "mailto:me@example.com" },
+      { label: "Google Scholar", href: "https://s.example" },
+      { label: "Blog", href: "https://b.example" },
+      { label: "Resume", href: "https://x.example/resume.pdf" },
+    ]);
+  });
+});

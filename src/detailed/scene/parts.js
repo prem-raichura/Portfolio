@@ -54,7 +54,7 @@ export const whenEntryPressed = (open) => {
 const start = make("div", "start");
 const headline = make("p");
 headline.append(...unbroken(content.headline));
-start.append(headline, make("p", "", "Scroll"));
+start.append(headline, make("p", "whole", "Scroll slow"));
 export const nameElement = make("h1", "spoken", content.name);
 document.body.append(nameElement, start);
 export const startElement = start;

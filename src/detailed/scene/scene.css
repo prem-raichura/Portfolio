@@ -53,6 +53,14 @@ canvas {
   pointer-events: none;
 }
 
+.start p {
+  transition: opacity 0.2s ease-out;
+}
+
+.choosing .start p {
+  opacity: 0;
+}
+
 .heading {
   position: fixed;
   z-index: 3;
@@ -315,7 +323,7 @@ canvas {
   z-index: 6;
   inset: 0;
   color: var(--menu-ink);
-  font-size: clamp(18px, 1.5vw, 23px);
+  font-size: clamp(16px, 1.3vw, 20px);
   line-height: 1.2;
   pointer-events: none;
 }
@@ -340,12 +348,13 @@ canvas {
   border-radius: 14px;
 }
 
+/* The names are drawn by menuNames.js, exactly where this unseen text lies. */
 .menu span {
   position: absolute;
-  top: 50%;
+  top: 0;
   left: 0;
   padding: 0.55em 0;
-  opacity: 0;
+  color: transparent;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -354,15 +363,12 @@ canvas {
   pointer-events: auto;
 }
 
-.menu.string span {
-  top: 0;
-  padding: 0;
+.menu.string {
+  font-size: 18px;
 }
 
-.menu [aria-current] span {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+.menu.string span {
+  padding: 0;
 }
 
 /* A phone held sideways */

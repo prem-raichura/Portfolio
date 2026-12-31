@@ -5,9 +5,10 @@ import { make } from "../entryElement.js";
 import { journey, view } from "./dive.js";
 import { glass, sizeGlass } from "./glass.js";
 import { layout } from "./layout.js";
-import { inkOn, LIGHT_INK } from "./liquid.js";
+import { DARK_INK, inkOn, LIGHT_INK } from "./liquid.js";
 import { isDark } from "./light.js";
-import { clamp, follow, still } from "./motion.js";
+import { createName, fitNames, inkNames, paintName, placeName } from "./menuNames.js";
+import { clamp, follow, lerp, still } from "./motion.js";
 import { parts } from "./parts.js";
 import { opening } from "./room.js";
 import { renderer, scene, tallScreen } from "./stage.js";
@@ -23,7 +24,7 @@ document.body.prepend(nav);
 let hot = null; // the item the mouse, the keyboard or a finger is on
 let isSliding = false; // a finger moves along the string
 
-const items = [{ n: 0, k: -1, title: "Start" }, ...parts].map(({ n, k, title }) => {
+const items = [{ n: 0, k: -1, title: "Home" }, ...parts].map(({ n, k, title }) => {
   const button = make("button");
   const name = make("span", "", title);
   button.type = "button";
@@ -186,6 +187,9 @@ function softLine(points) {
   return curve.getPoints((points.length - 1) * 7).map(({ x, y }) => [x, y]);
 }
 
+const nameMeshes = new Map(items.map((item) => [item, createName()]));
+layer.add(...nameMeshes.values());
+
 // The start is a dark pearl, every section a small copy of its piece.
 const pearl = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.5 });
 const pearlShape = new THREE.IcosahedronGeometry(1, 6);
@@ -208,7 +212,7 @@ for (const item of items) {
 // ---- layout
 const pixels = new THREE.Vector2();
 let gap = 0; // between two pieces
-let top = 0; // of the first piece on a computer
+let top = 0; // the middle of the first piece on a computer
 let threadX = 0;
 
 // After every change of the number of drawn pixels
@@ -217,6 +221,9 @@ export function fitMenuPicture() {
   picture?.dispose();
   picture = new THREE.FramebufferTexture(pixels.x, pixels.y);
   page.material.uniforms.picture.value = picture;
+  const ratio = renderer.getPixelRatio();
+  fitNames(picture, ratio, tallScreen);
+  for (const [item, mesh] of nameMeshes) item.nameWidth = paintName(mesh, item.name, ratio);
 }
 
 export function layMenu() {
@@ -224,20 +231,19 @@ export function layMenu() {
   layerCamera.top = layout.height;
   layerCamera.bottom = layout.height - layout.full;
   layerCamera.updateProjectionMatrix();
-  fitMenuPicture();
   nav.classList.toggle("string", tallScreen);
+  fitMenuPicture();
   if (tallScreen) gap = (layout.width - 36) / (items.length - 1);
   else {
     gap = Math.min(56, (layout.height - 170) / (items.length - 1));
-    top = Math.max(54, (layout.height - gap * (items.length - 1)) * 0.3);
+    top = Math.max(54, (layout.height - gap * (items.length - 1)) * 0.3) + 14;
   }
   threadX = layout.width - 60;
   items.forEach((item, i) => {
     item.roll = still ? 0 : (i % 2 ? 1 : -1) * 0.06;
     item.rollSpeed = 0;
     item.homeX = tallScreen ? 18 + i * gap : threadX;
-    item.homeY = tallScreen ? layout.height - 54 : top + i * gap + 14;
-    item.nameWidth = item.name.offsetWidth;
+    item.homeY = tallScreen ? layout.height - 54 : top + i * gap;
   });
 }
 
@@ -290,10 +296,20 @@ function swing(t, dt) {
   });
 }
 
-function hangItem(item, x, y, roll) {
+function scaleOf({ current, grown, span }) {
   const [size, more] = tallScreen ? [18, 9] : [Math.min(26, gap * 0.62), Math.min(13, gap * 0.3)];
-  const scale = (size + item.current * more + item.grown * 10) / item.span;
-  const half = (item.height * scale) / 2;
+  return (size + current * more + grown * 10) / span;
+}
+
+// Half the height a piece is drawn with now
+function halfOf(item) {
+  return (item.height * scaleOf(item)) / 2;
+}
+
+// x, y: where the top of the piece hangs
+function hangItem(item, x, y, roll) {
+  const scale = scaleOf(item);
+  const half = halfOf(item);
   item.group.position.set(x, layout.height - y, 30);
   item.group.scale.setScalar(scale);
   item.group.rotation.set(0, still ? 0.3 : item.yaw, roll);
@@ -312,8 +328,14 @@ function hangFromTop(down) {
     y += Math.cos(item.roll) * length;
     return [x, y + down];
   });
-  drawThread(softLine([[threadX, -12], ...points]));
-  items.forEach((item, i) => hangItem(item, ...points[i], item.roll * 0.8));
+  // The middle of every piece is level with its name, however flat or tall it is.
+  const tops = items.map((item, i) => {
+    const roll = item.roll * 0.8;
+    const half = halfOf(item);
+    return [points[i][0] - Math.sin(roll) * half, points[i][1] - Math.cos(roll) * half];
+  });
+  drawThread(softLine([[threadX, -12], ...points.slice(0, -1), tops.at(-1)]));
+  items.forEach((item, i) => hangItem(item, ...tops[i], item.roll * 0.8));
 }
 
 function hangFromString() {
@@ -329,7 +351,7 @@ function hangFromString() {
   });
 }
 
-function placeButton(item, named) {
+function placeButton(item, named, ready) {
   const { button, name, homeX, homeY, grown, current, nameWidth } = item;
   const width = tallScreen ? Math.max(gap, 36) : 72;
   const height = tallScreen ? 60 : Math.max(44, gap);
@@ -340,12 +362,24 @@ function placeButton(item, named) {
     height: `${height}px`,
     transform: `translate(${left.toFixed(1)}px,${upper.toFixed(1)}px)`,
   });
-  const strength = item === hot || current > 0.5 ? 1 : 0.74;
-  name.style.opacity = Math.max(grown, tallScreen ? 0 : named * strength);
+  let nameLeft = homeX - 34 - nameWidth;
+  let nameMiddle = homeY;
   if (tallScreen) {
-    const middle = clamp(item.x, nameWidth / 2 + 8, layout.width - nameWidth / 2 - 8);
-    name.style.transform = `translate(${(middle - left - nameWidth / 2).toFixed(1)}px,-34px)`;
-  } else name.style.transform = `translate(${(homeX - 34 - left - nameWidth).toFixed(1)}px,-50%)`;
+    const middle = clamp(item.x, nameWidth / 2 + 20, layout.width - nameWidth / 2 - 20);
+    nameLeft = middle - nameWidth / 2;
+    nameMiddle = upper - 23;
+  }
+  const shift = `${(nameLeft - left).toFixed(1)}px,${(nameMiddle - upper).toFixed(1)}px`;
+  name.style.transform = `translate(${shift}) translateY(-50%)`;
+  placeName(nameMeshes.get(item), {
+    left: nameLeft,
+    middle: nameMiddle,
+    pageHeight: layout.height,
+    ratio: renderer.getPixelRatio(),
+    seen: ready * Math.max(grown, tallScreen ? 0 : named),
+    strength: lerp(0.88, 1, Math.max(grown, current)),
+    line: current,
+  });
 }
 
 let named = 0; // 1 while all names show
@@ -358,12 +392,16 @@ export function drawMenu({ t, dt }) {
   let ink = isDark ? LIGHT_INK : "#1f2724";
   if (isInside) ink = inkOn(here.k);
   nav.style.setProperty("--menu-ink", ink);
+  const isLight = tallScreen ? isDark : ink === LIGHT_INK;
+  inkNames({ light: LIGHT_INK, dark: isInside ? DARK_INK : "#1f2724", isLight });
   nav.style.opacity = ready;
   nav.style.visibility = ready > 0.01 ? "visible" : "hidden";
   if (ready <= 0.01) return;
 
   named += ((hot ? 1 : 0) - named) * follow(8, dt);
   nav.classList.toggle("named", named > 0.4 && !tallScreen);
+  // On a phone the name shows where the start has its lines, so they step back.
+  document.body.classList.toggle("choosing", !!hot && tallScreen);
   lamp.intensity = isDark ? 1.2 : 2.2;
   air.intensity = isDark ? 0.8 : 1.5;
   thread.material.color.copy(wireMaterial.color);
@@ -381,7 +419,7 @@ export function drawMenu({ t, dt }) {
   else hangFromTop((1 - ready) ** 2 * -160);
   thread.geometry.attributes.position.needsUpdate = true;
   thread.geometry.setDrawRange(0, linesDrawn * 6);
-  for (const item of items) placeButton(item, named);
+  for (const item of items) placeButton(item, named, ready);
 
   renderer.copyFramebufferToTexture(picture);
   const { autoClear } = renderer;

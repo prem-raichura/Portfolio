@@ -137,6 +137,10 @@ paintedName.position.z = WALL_Z + 0.01;
 paintedName.renderOrder = -1;
 scene.add(paintedName);
 
+// Where every letter of it stands, for the way back to the front page. x and y: from 0 to 1 over the
+// painted picture, at the left of the letter and on its baseline. size: as a part of the picture's width
+export const nameLetters = [];
+
 const nameRatio = paintName(tallScreen ? content.name.split(" ") : [content.name]);
 
 function paintName(lines) {
@@ -149,11 +153,20 @@ function paintName(lines) {
   const lineHeight = px * 0.88;
   pen.font = `400 ${px}px "${FONT}", Georgia, serif`;
   pen.fillStyle = "#ffffff";
-  lines.forEach((line, i) => pen.fillText(line, 12, size - px * 0.05 - (lines.length - 1 - i) * lineHeight));
+  const height = (i) => px * 0.05 + (lines.length - 1 - i) * lineHeight; // of a line over the lower edge
+  lines.forEach((line, i) => pen.fillText(line, 12, size - height(i)));
   const capitals = pen.measureText("Ph").actualBoundingBoxAscent;
   const ratio = Math.ceil(capitals + lineHeight * (lines.length - 1) + px * 0.06) / size;
   paintedName.material.uniforms.map.value = paintTexture(canvas);
   paintedName.material.uniforms.cut.value = ratio;
+  lines.forEach((line, i) => {
+    const y = height(i) / (ratio * size);
+    if (i) nameLetters.push({ letter: " ", x: 0, y, size: 0 }); // where the name was broken into lines
+    [...line].forEach((letter, j, all) => {
+      const x = (12 + pen.measureText(all.slice(0, j).join("")).width) / size;
+      nameLetters.push({ letter, x, y, size: px / size });
+    });
+  });
   return ratio;
 }
 

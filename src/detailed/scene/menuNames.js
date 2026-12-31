@@ -4,6 +4,7 @@
 import * as THREE from "three";
 
 const PAD = 14; // empty pixels around the letters
+const BOLDER = 0.035; // how much every stroke grows, as a part of the letter size
 
 // The colour of letters on both sides, the finished page behind them, and its size in drawn pixels
 const shared = {
@@ -116,6 +117,10 @@ export function paintName(mesh, element, ratio) {
   pen.globalCompositeOperation = "source-over";
   pen.fillStyle = "#f00";
   pen.fillText(element.textContent, PAD, base);
+  pen.strokeStyle = "#f00";
+  pen.lineJoin = "round";
+  pen.lineWidth = px * BOLDER;
+  pen.strokeText(element.textContent, PAD, base);
   pen.globalCompositeOperation = "destination-over";
   pen.fillStyle = "#000";
   pen.fillRect(0, 0, width + PAD * 2 + 1, height + 1);

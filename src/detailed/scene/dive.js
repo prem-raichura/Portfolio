@@ -14,6 +14,7 @@ import { camera, tallScreen } from "./stage.js";
 import { closeDoor, drawInsideView, drawPage, openDoor } from "./threshold.js";
 import { pieces, restingPlaces, treeRest, wireMaterial } from "./tree.js";
 import { paintedName } from "./wall.js";
+import { away, showLink } from "./wayBack.js";
 import { drawSheets, hideSheets } from "./words.js";
 
 const TAN = Math.tan(Math.PI / 12);
@@ -24,8 +25,9 @@ whenEntryPressed((n, m) => journey.open(n, m));
 
 const isAbout = (n) => !!parts[n - 1]?.isWall;
 
-// For the menu. section: where the visitor is. inside: how much of the picture is inside the glass
-export const view = { section: 0, inside: 0 };
+// For the menu. section: where the visitor is. inside: how much of the picture is inside the glass.
+// start: how much of the words of the start is to be seen
+export const view = { section: 0, inside: 0, start: 0 };
 
 // ---- where the camera stands in front of a section, with room for its title beside the piece
 function standBefore(n, target) {
@@ -100,7 +102,8 @@ export function drawDive({ t, dt }) {
   if (isAbout(from)) readAbout(sinceFront + 1);
   else readAbout(0);
   softenWindow.value = atWall * 0.55;
-  paintedName.material.uniforms.alpha.value = NAME_ALPHA * nameSeen({ from, to, isCrossing, crossing });
+  const nameLeft = nameSeen({ from, to, isCrossing, crossing }) * (1 - away.name);
+  paintedName.material.uniforms.alpha.value = NAME_ALPHA * nameLeft;
 
   function moveTree() {
     for (const piece of pieces) {
@@ -179,7 +182,9 @@ export function drawDive({ t, dt }) {
 
   let startSeen = 1 - ease(0.04, 0.2, crossing);
   if (from) startSeen = goesToStart ? ease(0.8, 0.96, crossing) : 0;
-  startElement.style.opacity = Math.min(ease(0.8, 1, opening.done), startSeen);
+  view.start = Math.min(ease(0.8, 1, opening.done), startSeen) * (1 - away.start);
+  startElement.style.opacity = view.start;
+  showLink(view.start);
 }
 
 // The name on the wall stays for About and fades on the way to every other section.

@@ -33,6 +33,18 @@
     <meta name="twitter:image" content="https://www.premraichura.com/og-image.png" />
 
     <!-- PRELOADS: the content and the two fonts seen first -->
+    <!-- Coming back from the detailed portfolio: its last picture stays until this page is drawn, see src/lib/arrival.js -->
+    <script>
+      try {
+        if (window === parent && sessionStorage.getItem("arrival")) {
+          const hold = document.createElement("style");
+          hold.textContent = "@view-transition { navigation: auto }";
+          document.head.append(hold);
+          addEventListener("pagereveal", ({ viewTransition }) => viewTransition?.finished.then(() => hold.remove()));
+        }
+      } catch {}
+    </script>
+
     <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />

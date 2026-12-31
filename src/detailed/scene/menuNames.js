@@ -20,13 +20,15 @@ const shared = {
 
 const shape = new THREE.PlaneGeometry(1, 1);
 
-export function createName() {
+// onPlate false: a name that never gets a plate (see fitNames)
+export function createName({ onPlate = true } = {}) {
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthTest: false,
     depthWrite: false,
     uniforms: {
       ...shared,
+      plate: onPlate ? shared.plate : { value: 0 },
       letters: { value: null },
       seen: { value: 0 },
       strength: { value: 1 },

@@ -6,6 +6,7 @@ import { clamp, ease, lerp, pointer, still } from "./motion.js";
 import { camera, fitCanvas, renderer, scene, tallScreen } from "./stage.js";
 import { pieces, restTree, swingTree, tree, treeRest } from "./tree.js";
 import { paintedName, placeName, WALL_Z } from "./wall.js";
+import { away } from "./wayBack.js";
 
 const OPENING_SECONDS = 4.8;
 
@@ -60,6 +61,7 @@ function hangDiscInFront() {
 export function drawRoom({ t, dt, calm = 0, hurry = false, prepare, shoot, covered, after }) {
   moveLens(dt, hurry);
   tree.position.copy(treeRest.position);
+  tree.position.y += away.lift;
   tree.scale.setScalar(treeRest.scale * lerp(1, tallScreen ? 1.75 : 1.12, lens.near));
   prepare?.();
   swingTree(t, dt, calm);

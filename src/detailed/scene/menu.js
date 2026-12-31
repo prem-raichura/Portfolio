@@ -13,6 +13,7 @@ import { parts } from "./parts.js";
 import { opening } from "./room.js";
 import { renderer, scene, tallScreen } from "./stage.js";
 import { pieces, wireMaterial } from "./tree.js";
+import { away, linkText } from "./wayBack.js";
 
 // ---- a real list of buttons for mouse, finger, keyboard and screen reader. It comes first on the page.
 const nav = make("nav", "menu");
@@ -190,6 +191,10 @@ function softLine(points) {
 const nameMeshes = new Map(items.map((item) => [item, createName()]));
 layer.add(...nameMeshes.values());
 
+// The words of the way back to the front page, which can hang over glass too
+const wayBackName = createName({ onPlate: false });
+layer.add(wayBackName);
+
 // The start is a dark pearl, every section a small copy of its piece.
 const pearl = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.5 });
 const pearlShape = new THREE.IcosahedronGeometry(1, 6);
@@ -224,6 +229,7 @@ export function fitMenuPicture() {
   const ratio = renderer.getPixelRatio();
   fitNames(picture, ratio, tallScreen);
   for (const [item, mesh] of nameMeshes) item.nameWidth = paintName(mesh, item.name, ratio);
+  paintName(wayBackName, linkText, ratio);
 }
 
 export function layMenu() {
@@ -382,11 +388,24 @@ function placeButton(item, named, ready) {
   });
 }
 
+function placeWayBack() {
+  const { left, top: upper, height } = linkText.getBoundingClientRect();
+  placeName(wayBackName, {
+    left,
+    middle: upper + height / 2,
+    pageHeight: layout.height,
+    ratio: renderer.getPixelRatio(),
+    seen: view.start,
+    strength: 1,
+    line: 1,
+  });
+}
+
 let named = 0; // 1 while all names show
 
 // Draws the menu over the finished page.
 export function drawMenu({ t, dt }) {
-  const ready = clamp((opening.done - 0.8) * 5);
+  const ready = clamp((opening.done - 0.8) * 5) * (1 - away.start);
   const here = items.find(({ n }) => n === view.section);
   const isInside = view.inside > 0.5 && here?.k > 0;
   let ink = isDark ? LIGHT_INK : "#1f2724";
@@ -420,6 +439,7 @@ export function drawMenu({ t, dt }) {
   thread.geometry.attributes.position.needsUpdate = true;
   thread.geometry.setDrawRange(0, linesDrawn * 6);
   for (const item of items) placeButton(item, named, ready);
+  placeWayBack();
 
   renderer.copyFramebufferToTexture(picture);
   const { autoClear } = renderer;

@@ -10,6 +10,7 @@ import { fitPicture, parts } from "./parts.js";
 import { fitRoom, opening } from "./room.js";
 import { watchSpeed } from "./sharpness.js";
 import { isNarrow, renderer, setSharpness, sharpnessLevels, tallScreen } from "./stage.js";
+import { updateWayBack } from "./wayBack.js";
 import "./scene.css";
 
 // The first thing the Tab key and a screen reader reach: the same content as one calm page.
@@ -85,6 +86,7 @@ run(({ t, dt, elapsed }) => {
   keepSmooth(elapsed);
   updateHand(dt);
   journey.travel(dt);
+  updateWayBack(dt);
   drawDive({ t, dt });
   updateControls();
   if (journey.isResting) remember();

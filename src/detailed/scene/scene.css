@@ -53,6 +53,96 @@ canvas {
   pointer-events: none;
 }
 
+/* The way back to the front page. Its words are drawn by menu.js, exactly where this unseen text lies. */
+.way-back {
+  position: fixed;
+  z-index: 4;
+  top: clamp(12px, 2.4vh, 28px);
+  left: 5vw;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 44px;
+  font-size: clamp(17px, 1.45vw, 22px);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.way-back span {
+  color: transparent;
+}
+
+.way-back svg {
+  width: 1.45em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.way-back:is(:hover, :focus-visible) svg {
+  translate: -0.35em 0;
+}
+
+.leaving {
+  overflow: hidden;
+}
+
+/* The colour of the front page around its sheet, and the front page itself */
+.desk,
+.front-page {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.desk {
+  background: #222524;
+}
+
+.front-page {
+  height: 100dvh;
+}
+
+/* A letter of the name on its way, in the font of both pages */
+.flying {
+  position: fixed;
+  z-index: 11;
+  top: 0;
+  left: 0;
+  line-height: 1;
+  white-space: pre;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.flying span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.flying .before {
+  font-family: var(--font-display);
+}
+
+.flying .after {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 300;
+}
+
 .start p {
   transition: opacity 0.2s ease-out;
 }

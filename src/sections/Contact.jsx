@@ -6,7 +6,7 @@ export default function Contact({ resume }) {
   const { photo, resumeUrl, email, profiles } = resume;
   return (
     <section className="contact" aria-label="Contact" data-photo={photo ? "" : undefined}>
-      {photo && <img className="portrait" src={photo} alt="Prem Raichura" decoding="async" />}
+      {photo && <img className="portrait" src={photo} alt="Prem Raichura" decoding="sync" />}
       <ProfileLinks profiles={profiles} className="contact-profiles" />
       {resumeUrl && (
         <OutLink className="button button-dark" href={resumeUrl} event="resume-download">

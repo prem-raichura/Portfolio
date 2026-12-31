@@ -32,6 +32,7 @@ export function createJourney(parts) {
   const walk = { done: 0, lead: 0, speed: 0 }; // along the row, by scrolling
   let hop = null; // straight from entry to entry: { n, from, to } and done from 0 to 1
   let trip = null; // from section to section: { from, to, length, next } and done from 0 to length
+  let pressed = 0; // an entry pressed while the trip to its section was still coming to rest
   let wish = null; // a trip that waits until the view is through a piece: { n, at }
   let glide = null; // back to the first entry of the same section, past the texts between: { n, from }
 
@@ -92,11 +93,15 @@ export function createJourney(parts) {
       walk.done = walk.lead = scrolledTo();
       walk.speed = speed = 0;
       hop = trip = wish = glide = null;
+      pressed = 0;
     },
 
     // A press on an entry: flies straight there and passes nothing in between.
     open(n, m) {
-      if (trip) return;
+      if (trip) {
+        if (n === trip.to && trip.next === null && trip.done > 1) pressed = m;
+        return;
+      }
       if (hop) {
         if (m === hop.from) {
           const { from, to, done, lead, speed: hopSpeed } = hop;
@@ -260,6 +265,7 @@ export function createJourney(parts) {
   function depart(n, from, start = {}) {
     trip = { from, to: n, length: land(n), done: 0, lead: 0, speed: 0, next: null, ...start };
     wish = null;
+    pressed = 0;
   }
 
   function setOff(n) {
@@ -283,7 +289,12 @@ export function createJourney(parts) {
         return;
       }
     }
-    if (done > length - 0.0005 || (done > length - 0.03 && isElsewhere)) trip = hop = null;
+    const isAlmostThere = done > length - 0.03;
+    if (done <= length - 0.0005 && !(isAlmostThere && (isElsewhere || pressed))) return;
+    trip = hop = null;
+    const m = isElsewhere ? 0 : pressed;
+    pressed = 0;
+    if (m) journey.open(to, m);
   }
 
   // Scrolling back from an open entry closes it first, and only then goes on.

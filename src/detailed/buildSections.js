@@ -10,6 +10,7 @@
 
 const PROFILE_LABELS = { orcid: "ORCID", github: "GitHub", scholar: "Google Scholar", linkedin: "LinkedIn" };
 const LINK_LABELS = { github: "Code", live: "Open it", demo: "Demo", other: "Report" };
+const APP_LINK_LABELS = { ...LINK_LABELS, live: "Website", demo: "Website" }; // beside links to a store
 const PAPER_LINK_LABELS = { ...LINK_LABELS, live: "Read the paper", demo: "Read the paper" };
 const KINDS = {
   webapp: "Web app",
@@ -95,6 +96,8 @@ function toWork(record, profile) {
   const status = STATUSES[record.status] ?? capitalise(text(record.status));
   const publisher = text(record.publisher);
   const counted = { slug: record.slug, title: record.title };
+  const stores = toStores(record.downloads);
+  const labels = stores.length ? APP_LINK_LABELS : LINK_LABELS;
   return entry({
     title: text(record.title),
     meta: isPaper
@@ -103,11 +106,11 @@ function toWork(record, profile) {
     who: authors(record, profile),
     text: lines(record.description),
     stack: words(record.techStack),
-    links: toLinks(record.links, isPaper ? PAPER_LINK_LABELS : LINK_LABELS).map((link) => ({
+    links: toLinks(record.links, isPaper ? PAPER_LINK_LABELS : labels).map((link) => ({
       ...link,
       record: counted,
     })),
-    stores: toStores(record.downloads).map((link) => ({ ...link, record: counted })),
+    stores: stores.map((link) => ({ ...link, record: counted })),
     record: counted,
   });
 }

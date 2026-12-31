@@ -208,7 +208,7 @@ for (const item of items) {
 // ---- layout
 const pixels = new THREE.Vector2();
 let gap = 0; // between two pieces
-let top = 0; // of the first piece on a computer
+let top = 0; // the middle of the first piece on a computer
 let threadX = 0;
 
 // After every change of the number of drawn pixels
@@ -229,15 +229,15 @@ export function layMenu() {
   if (tallScreen) gap = (layout.width - 36) / (items.length - 1);
   else {
     gap = Math.min(56, (layout.height - 170) / (items.length - 1));
-    top = Math.max(54, (layout.height - gap * (items.length - 1)) * 0.3);
+    top = Math.max(54, (layout.height - gap * (items.length - 1)) * 0.3) + 14;
   }
   threadX = layout.width - 60;
   items.forEach((item, i) => {
     item.roll = still ? 0 : (i % 2 ? 1 : -1) * 0.06;
     item.rollSpeed = 0;
     item.homeX = tallScreen ? 18 + i * gap : threadX;
-    item.homeY = tallScreen ? layout.height - 54 : top + i * gap + 14;
-    item.nameWidth = item.name.offsetWidth;
+    item.homeY = tallScreen ? layout.height - 54 : top + i * gap;
+    item.nameWidth = item.name.getBoundingClientRect().width;
   });
 }
 
@@ -290,10 +290,20 @@ function swing(t, dt) {
   });
 }
 
-function hangItem(item, x, y, roll) {
+function scaleOf({ current, grown, span }) {
   const [size, more] = tallScreen ? [18, 9] : [Math.min(26, gap * 0.62), Math.min(13, gap * 0.3)];
-  const scale = (size + item.current * more + item.grown * 10) / item.span;
-  const half = (item.height * scale) / 2;
+  return (size + current * more + grown * 10) / span;
+}
+
+// Half the height a piece is drawn with now
+function halfOf(item) {
+  return (item.height * scaleOf(item)) / 2;
+}
+
+// x, y: where the top of the piece hangs
+function hangItem(item, x, y, roll) {
+  const scale = scaleOf(item);
+  const half = halfOf(item);
   item.group.position.set(x, layout.height - y, 30);
   item.group.scale.setScalar(scale);
   item.group.rotation.set(0, still ? 0.3 : item.yaw, roll);
@@ -312,8 +322,14 @@ function hangFromTop(down) {
     y += Math.cos(item.roll) * length;
     return [x, y + down];
   });
-  drawThread(softLine([[threadX, -12], ...points]));
-  items.forEach((item, i) => hangItem(item, ...points[i], item.roll * 0.8));
+  // The middle of every piece is level with its name, however flat or tall it is.
+  const tops = items.map((item, i) => {
+    const roll = item.roll * 0.8;
+    const half = halfOf(item);
+    return [points[i][0] - Math.sin(roll) * half, points[i][1] - Math.cos(roll) * half];
+  });
+  drawThread(softLine([[threadX, -12], ...points.slice(0, -1), tops.at(-1)]));
+  items.forEach((item, i) => hangItem(item, ...tops[i], item.roll * 0.8));
 }
 
 function hangFromString() {

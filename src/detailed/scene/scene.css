@@ -147,6 +147,22 @@ canvas {
   margin-top: 0.1em;
 }
 
+/* The apps of a project stand side by side. On a phone each name stands above its store. */
+.entry .stores {
+  column-gap: 1.8em;
+}
+
+@media (max-width: 759px), (max-aspect-ratio: 4/5) {
+  .entry .stores {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    column-gap: 1.3em;
+    font-size: 0.8em;
+    line-height: 1.35;
+  }
+}
+
 .entry .links a {
   position: relative;
   display: inline-block;

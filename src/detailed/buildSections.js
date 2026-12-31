@@ -2,9 +2,10 @@
 // it shows every record with every field, with or without a star in the admin, and in the
 // admin's order. Missing fields become empty values, so a half-filled record can't break the page.
 //
-// A section is { id, title, entries }. An entry is { title, meta, who, text, stack, links, pictures, record? }:
+// A section is { id, title, entries }. An entry is { title, meta, who, text, stack, links, stores, pictures,
+// record? }:
 // text is a list of lines, stack a list of words, a link is { label, href, event?, record? }, a picture
-// is { url, alt }. event and record count a click in the PortOS analytics, as on the front page.
+// is { url, alt }. stores are links to app stores. event and record count a click in the PortOS analytics, as on the front page.
 // Pictures appear only in Certificates and in the gallery.
 
 const PROFILE_LABELS = { orcid: "ORCID", github: "GitHub", scholar: "Google Scholar", linkedin: "LinkedIn" };
@@ -19,6 +20,7 @@ const KINDS = {
 };
 const EVENTS = { github: "github-click", live: "live-demo-click", demo: "live-demo-click", resume: "resume-download" };
 const STATUSES = { underreview: "Under review" };
+const STORES = { playstore: "Google Play" };
 
 // PortOS keeps photos of a talk together with the certificate for it. Until the admin can tell them
 // apart, these are left out of Certificates by a part of their address.
@@ -69,7 +71,7 @@ export function buildSections(payload) {
 }
 
 function entry(fields) {
-  return { title: "", meta: "", who: "", text: [], stack: [], links: [], pictures: [], ...fields };
+  return { title: "", meta: "", who: "", text: [], stack: [], links: [], stores: [], pictures: [], ...fields };
 }
 
 function toJob(job) {
@@ -105,6 +107,7 @@ function toWork(record, profile) {
       ...link,
       record: counted,
     })),
+    stores: toStores(record.downloads).map((link) => ({ ...link, record: counted })),
     record: counted,
   });
 }
@@ -170,6 +173,18 @@ function toLinks(links, labels = LINK_LABELS) {
   return Object.entries(links ?? {})
     .map(([name, href]) => ({ label: labels[name] ?? capitalise(name), href: text(href), event: EVENTS[name] }))
     .filter(({ href }) => /^https?:/i.test(href) && !seen.has(href) && seen.add(href));
+}
+
+// A project can have several apps in a store, such as one for riders and one for drivers.
+function toStores(downloads) {
+  return list(downloads)
+    .map(({ store, name, url }) => {
+      const place = STORES[store] ?? capitalise(text(store));
+      // "on Google Play" stays on one line.
+      const label = text(name) ? `${text(name)} ${`on ${place}`.replaceAll(" ", "\u00a0")}` : place;
+      return { label, href: text(url), event: EVENTS.live };
+    })
+    .filter(({ label, href }) => label && /^https?:/i.test(href));
 }
 
 function month(date) {

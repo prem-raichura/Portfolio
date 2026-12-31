@@ -114,6 +114,23 @@ describe("buildSections", () => {
     ]);
   });
 
+  it("names every app of a project in its store, and leaves out unsafe links", () => {
+    const downloads = [
+      { store: "playstore", name: "AB+", url: "https://play.example/rider" },
+      { store: "playstore", name: "AB+ Pilot", url: "https://play.example/pilot" },
+      { store: "playstore", name: "", url: "https://play.example/one" },
+      { store: "playstore", name: "Bad", url: "javascript:alert(1)" },
+    ];
+    const [project] = section({ projects: [{ slug: "abplus", title: "ABPlus", type: "project", downloads }] }, "projects");
+    expect(project.stores.map(({ label, href }) => [label.replaceAll("\u00a0", " "), href])).toEqual([
+      ["AB+ on Google Play", "https://play.example/rider"],
+      ["AB+ Pilot on Google Play", "https://play.example/pilot"],
+      ["Google Play", "https://play.example/one"],
+    ]);
+    expect(project.stores[0]).toMatchObject({ event: "live-demo-click", record: { slug: "abplus", title: "ABPlus" } });
+    expect(project.links).toEqual([]);
+  });
+
   it("lists every way to get in touch, the address first, and only safe links", () => {
     const profile = {
       resume: "https://x.example/resume.pdf",

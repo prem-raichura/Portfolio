@@ -138,6 +138,26 @@ describe("the way through the detailed page", () => {
     expect(journey.isResting).toBe(true);
   });
 
+  it("opens a project that was pressed while the menu's flight was still coming to rest", () => {
+    standAt(journey, 2, 1);
+    journey.visit(PROJECTS);
+    while (journey.where().isCrossing || journey.where().open < 0.9) journey.travel(FRAME);
+    journey.open(PROJECTS, 7);
+    pass(journey, 8);
+    expect(journey.reading()).toEqual({ n: PROJECTS, m: 7 });
+  });
+
+  it("forgets that press when the visitor chooses another section", () => {
+    standAt(journey, 2, 1);
+    journey.visit(PROJECTS);
+    while (journey.where().isCrossing || journey.where().open < 0.5) journey.travel(FRAME);
+    journey.open(PROJECTS, 7);
+    journey.visit(AWARDS);
+    pass(journey, 12);
+    expect(journey.reading()).toBe(null);
+    expect(placeOf(journey)).toEqual([AWARDS, 0]);
+  });
+
   it("follows the last of two presses in the menu", () => {
     standAt(journey, 2, 0);
     journey.visit(6);

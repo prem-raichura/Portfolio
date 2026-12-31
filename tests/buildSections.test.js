@@ -131,6 +131,14 @@ describe("buildSections", () => {
     expect(project.links).toEqual([]);
   });
 
+  it("calls the address of an app its website", () => {
+    const downloads = [{ store: "playstore", name: "AB+", url: "https://play.example/rider" }];
+    const links = { live: "https://ab.example", demo: "https://ab.example" };
+    const label = (record) => section({ projects: [{ title: "A", type: "app", links, ...record }] }, "projects")[0].links;
+    expect(label({ downloads }).map((link) => link.label)).toEqual(["Website"]);
+    expect(label({}).map((link) => link.label)).toEqual(["Open it"]);
+  });
+
   it("lists every way to get in touch, the address first, and only safe links", () => {
     const profile = {
       resume: "https://x.example/resume.pdf",

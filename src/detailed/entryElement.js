@@ -40,15 +40,13 @@ export function entryElement(entry) {
     element.append(make("p", "text", entry.text[0]));
   }
   if (entry.stack.length) element.append(make("p", "stack", entry.stack.join(", ")));
-  if (entry.links.length) element.append(linkRow("links", entry.links));
-  if (entry.stores.length) element.append(linkRow("links stores", entry.stores));
+  const links = [...entry.stores, ...entry.links];
+  if (links.length) {
+    const row = make("p", entry.stores.length ? "links stores" : "links");
+    row.append(...links.map(linkElement));
+    element.append(row);
+  }
   return element;
-}
-
-function linkRow(className, links) {
-  const row = make("p", className);
-  row.append(...links.map(linkElement));
-  return row;
 }
 
 // Words with a hyphen, such as "Real-Time", stay on one line. The spaces are parts of their own, because

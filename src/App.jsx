@@ -4,11 +4,15 @@ import LoadError from "./components/LoadError.jsx";
 import Name from "./components/Name.jsx";
 import Sheet from "./components/Sheet.jsx";
 import { usePortfolio } from "./hooks/usePortfolio.js";
+import { isInFrame } from "./lib/arrival.js";
 import { track } from "./services/portfolioApi.js";
 
-export default function App() {
-  const { status, resume, retry } = usePortfolio();
-  useEffect(() => track("visit"), []);
+// known: the resume, if it is there from the start
+export default function App({ known }) {
+  const { status, resume, retry } = usePortfolio(known);
+  useEffect(() => {
+    if (!isInFrame()) track("visit");
+  }, []);
 
   return (
     <div className="desk" id="top">

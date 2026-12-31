@@ -23,7 +23,7 @@ document.body.prepend(nav);
 let hot = null; // the item the mouse, the keyboard or a finger is on
 let isSliding = false; // a finger moves along the string
 
-const items = [{ n: 0, k: -1, title: "Start" }, ...parts].map(({ n, k, title }) => {
+const items = [{ n: 0, k: -1, title: "Home" }, ...parts].map(({ n, k, title }) => {
   const button = make("button");
   const name = make("span", "", title);
   button.type = "button";

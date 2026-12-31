@@ -296,8 +296,11 @@ export function makeSheet(element, { width, height, distance, fontSize }) {
   Object.assign(element.style, { display: "", position: "", transform: "" });
   const { length } = element.textContent;
   let size = fontSize;
-  if (length < 130) size *= 1.4;
-  else if (length < 230) size *= 1.18;
+  // A short text gets larger letters, but not beside links to a store: those stand side by side.
+  if (!element.querySelector(".stores")) {
+    if (length < 130) size *= 1.4;
+    else if (length < 230) size *= 1.18;
+  }
   for (; size > 11; size -= 0.5) {
     element.style.fontSize = `${size}px`;
     const fits =

@@ -14,6 +14,7 @@ const known = arrival && buildResume(arrival);
 document.documentElement.classList.toggle("settled", isInFrame() || !!known);
 if (known) await portraitReady(known.photo);
 
+document.getElementById("text").remove();
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <App known={known} />

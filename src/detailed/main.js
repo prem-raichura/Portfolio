@@ -8,6 +8,7 @@ import { make } from "./entryElement.js";
 import { showPlainPage } from "./plainPage.js";
 import "./detailed.css";
 
+document.querySelector("#text").remove();
 const status = document.querySelector("#status");
 const wantsText = new URLSearchParams(location.search).has("text"); // /detailed?text
 

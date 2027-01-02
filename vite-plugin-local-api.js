@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import { Readable } from "node:stream";
 
+const PAGES = { "/": "/api/front-page", "/detailed": "/api/detailed-page" }; // as in vercel.json
+
 // Runs the functions in api/ inside Vite, so `npm run dev` and `npm run preview`
 // serve the whole site. On Vercel, the platform runs the same files itself.
 export default function localApi() {
@@ -10,6 +12,11 @@ export default function localApi() {
       server.middlewares.use(serveApi((file) => server.ssrLoadModule(file.pathname)));
     },
     configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const [path, search] = req.url.split("?");
+        if (PAGES[path]) req.url = [PAGES[path], search].filter(Boolean).join("?");
+        next();
+      });
       server.middlewares.use(serveApi((file) => import(file.href)));
     },
   };

@@ -4,8 +4,12 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "trailingSlash": false,
+  "functions": {
+    "api/*-page.js": { "includeFiles": "dist/*.html" }
+  },
   "rewrites": [
-    { "source": "/detailed(/.*)?", "destination": "/detailed.html" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/", "destination": "/api/front-page" },
+    { "source": "/detailed", "destination": "/api/detailed-page" }
   ]
 }

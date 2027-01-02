@@ -1,0 +1,32 @@
+/* The page as plain text, for browsers without JavaScript. api/_lib/page.js writes it. */
+.plain {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 8vh 24px;
+}
+
+.plain h1 {
+  font-size: clamp(34px, 7vw, 64px);
+  font-weight: 300;
+  letter-spacing: -0.06em;
+}
+
+.plain h2 {
+  margin: 2.2em 0 0.8em;
+  font-size: 1.5em;
+}
+
+.plain :is(p, article) {
+  margin-top: 0.8em;
+}
+
+.plain article p {
+  margin-top: 0;
+  color: var(--ink-quiet);
+}
+
+.plain p a {
+  display: inline-block;
+  margin-right: 1em;
+  padding: 0.3em 0;
+}

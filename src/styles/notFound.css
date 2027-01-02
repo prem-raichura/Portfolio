@@ -1,0 +1,44 @@
+/* The answer to a wrong address */
+@import "@fontsource/ibm-plex-mono/latin-300.css";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "./tokens.css";
+@import "./base.css";
+
+body {
+  margin: 0;
+}
+
+main {
+  display: grid;
+  align-content: start;
+  gap: 1.2em;
+  box-sizing: border-box;
+  width: var(--sheet-width);
+  margin: clamp(88px, 16vh, 180px) auto 0;
+  padding: clamp(40px, 7vw, 110px) var(--sheet-padding);
+  background: var(--sheet);
+  color: var(--sheet-ink);
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 68px);
+  font-weight: 300;
+  letter-spacing: -0.05em;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.button-dark + .button {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}

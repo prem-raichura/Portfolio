@@ -6,4 +6,5 @@
 @import "./tabs.css";
 @import "./footer.css";
 @import "./motion.css";
+@import "./plain.css";
 @import "tailwindcss/utilities";

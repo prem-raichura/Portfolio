@@ -134,7 +134,7 @@ a:hover {
   line-height: 1.1;
 }
 
-.plain .entry + .entry {
+.plain :is(.entry + .entry, article:has(h3) + article) {
   margin-top: 2.6em;
 }
 

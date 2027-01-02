@@ -1,4 +1,4 @@
-# [PREMRAICHURA](https://www.premraichura.com)
+# [PREMRAICHURA](https://premraichura.com)
 
 My personal portfolio.
 

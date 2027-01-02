@@ -14,23 +14,23 @@ export const EVENTS = {
   "email-click": ["contact-submission"], // the site has no contact form
 };
 
-async function callPortos(path, options = {}) {
+async function callPortos(path, { timeout = TIMEOUT_MS, ...options } = {}) {
   const apiKey = process.env.PORTOS_API_KEY;
   if (!apiKey) throw new Error("PORTOS_API_KEY is not set");
 
   const response = await fetch(`${process.env.PORTOS_BASE_URL || DEFAULT_BASE_URL}${path}`, {
     ...options,
     headers: { "x-api-key": apiKey, "Content-Type": "application/json", ...options.headers },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!response.ok) throw new Error(`PortOS ${path} answered ${response.status}`);
   return response;
 }
 
-export async function getPortfolio() {
+export async function getPortfolio({ timeout } = {}) {
   // PortOS would count every request as a visit, but the answer is cached and shared.
   // The page reports its visits itself, through /api/track.
-  const response = await callPortos("/api/public", { headers: { "x-track-visit": "false" } });
+  const response = await callPortos("/api/public", { headers: { "x-track-visit": "false" }, timeout });
   return response.json();
 }
 

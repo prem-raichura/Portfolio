@@ -2,15 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" type="image/png" href="/logo.png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prem Raichura | Portfolio</title>
-    <meta name="description" content="Prem Raichura - Backend Developer skilled in Laravel, Django, Python, AI/ML, YOLO, and full-stack engineering. Explore my projects, research publications, and achievements." />
-    <meta name="keywords" content="Prem Raichura, Backend Developer, Python Developer, Django Developer, Laravel Developer, Machine Learning, AI Engineer, YOLO, TrafficEye, Researcher, Portfolio" />
+    <title>Prem Raichura | ML Researcher &amp; Developer</title>
+    <meta name="description" content="Prem Raichura is an ML researcher and developer. Projects, research papers, awards and experience in machine learning and full-stack software." />
+    <meta name="google-site-verification" content="5wa19Jz-JQOpr0EDGbhjrHH2H0OjS52PjG8MDKN9mFg" />
     <meta name="author" content="Prem Raichura" />
-    <link rel="canonical" href="https://www.premraichura.com" />
+    <link rel="canonical" href="https://premraichura.com/" />
 
     <!-- ROBOTS -->
     <meta name="robots" content="index, follow" />
@@ -19,20 +19,19 @@
     <meta name="theme-color" content="#222524" />
 
     <!-- OPEN GRAPH -->
-    <meta property="og:title" content="Prem Raichura - Backend Developer & AI/ML Engineer" />
-    <meta property="og:description" content="Explore my skills, projects, AI/ML research, achievements, and full portfolio." />
+    <meta property="og:title" content="Prem Raichura | ML Researcher &amp; Developer" />
+    <meta property="og:description" content="Prem Raichura is an ML researcher and developer. Projects, research papers, awards and experience in machine learning and full-stack software." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://www.premraichura.com" />
-    <meta property="og:image" content="https://www.premraichura.com/og-image.png" />
-    <meta property="og:site_name" content="Prem Raichura Portfolio" />
+    <meta property="og:url" content="https://premraichura.com/" />
+    <meta property="og:image" content="https://premraichura.com/og-image.png" />
+    <meta property="og:site_name" content="Prem Raichura" />
 
     <!-- TWITTER -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Prem Raichura - Backend Developer & AI/ML Engineer" />
-    <meta name="twitter:description" content="Explore my backend engineering, AI/ML research, and portfolio." />
-    <meta name="twitter:image" content="https://www.premraichura.com/og-image.png" />
+    <meta name="twitter:title" content="Prem Raichura | ML Researcher &amp; Developer" />
+    <meta name="twitter:description" content="Prem Raichura is an ML researcher and developer. Projects, research papers, awards and experience in machine learning and full-stack software." />
+    <meta name="twitter:image" content="https://premraichura.com/og-image.png" />
 
-    <!-- PRELOADS: the content and the two fonts seen first -->
     <!-- Coming back from the detailed portfolio: its last picture stays until this page is drawn, see src/lib/arrival.js -->
     <script>
       try {
@@ -45,36 +44,37 @@
       } catch {}
     </script>
 
+    <!-- PRELOADS: the content and the two fonts seen first -->
     <link rel="preload" href="/api/portfolio" as="fetch" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
 
+    <!-- The site's name in search results. The server adds the person: api/_lib/page.js -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Prem Raichura",
-      "description": "Backend Developer specializing in Python, Laravel, Django, AI/ML, and deep learning research.",
-      "email": "mailto:premraichura7@gmail.com",
-      "url": "https://www.premraichura.com",
-      "sameAs": [
-        "https://github.com/prem-raichura",
-        "https://www.linkedin.com/in/prem-raichura",
-        "https://orcid.org/0009-0000-4289-1276",
-        "https://scholar.google.com/citations?user=-nfY-p8AAAAJ&hl=en"
-      ],
-      "jobTitle": "Backend Developer | AI/ML Engineer",
-      "knowsAbout": ["Python", "Django", "Laravel", "Machine Learning", "Deep Learning", "YOLO", "React", "FastAPI"],
-      "alumniOf": {
-        "@type": "CollegeOrUniversity",
-        "name": "Kadi Sarva Vishwavidyalaya (KSV)"
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://premraichura.com/#website",
+        "name": "Prem Raichura",
+        "alternateName": "premraichura.com",
+        "url": "https://premraichura.com/"
       }
-    }
+    </script>
+
+    <!-- The text below is for readers without JavaScript. The scripts show the same content, drawn. -->
+    <style>
+      [data-js] #text {
+        display: none;
+      }
+    </style>
+    <script>
+      document.documentElement.dataset.js = "";
     </script>
   </head>
   <body>
     <div id="root"></div>
-    <noscript>
+    <main id="text" class="plain">
+      <!-- TEXT -->
       <h1>Prem Raichura</h1>
       <p>This page needs JavaScript. You can also reach me here:</p>
       <p>
@@ -82,7 +82,8 @@
         <a href="https://www.linkedin.com/in/prem-raichura">LinkedIn</a>,
         <a href="https://github.com/prem-raichura">GitHub</a>
       </p>
-    </noscript>
+      <!-- /TEXT -->
+    </main>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
